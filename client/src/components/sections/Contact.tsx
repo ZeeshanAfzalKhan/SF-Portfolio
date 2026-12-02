@@ -28,13 +28,19 @@ export function Contact() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
+        // Allows for a sleeping free-tier server waking up (~50s), but never hangs forever.
+        signal: AbortSignal.timeout(75_000),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'Something went wrong.');
       setStatus({ kind: 'sent' });
       setForm({ name: '', email: '', message: '', company: '' });
     } catch (err) {
-      setStatus({ kind: 'error', message: err instanceof Error ? err.message : 'Something went wrong.' });
+      const timedOut = err instanceof DOMException && err.name === 'TimeoutError';
+      setStatus({
+        kind: 'error',
+        message: timedOut ? 'The server took too long to respond.' : err instanceof Error ? err.message : 'Something went wrong.',
+      });
     }
   }
 

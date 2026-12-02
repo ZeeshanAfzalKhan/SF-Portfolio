@@ -69,6 +69,8 @@ If SMTP isn't configured, the API returns 503 and the form offers a "Send by ema
 | `SMTP_HOST`, `SMTP_PORT` | SMTP server, e.g. `smtp.gmail.com` and `465` |
 | `SMTP_USER`, `SMTP_PASS` | SMTP login. For Gmail, use a 16-character App Password, not your normal password |
 | `CONTACT_TO` | Address that receives contact form messages |
+| `RESEND_API_KEY` | Optional. Sends through Resend's HTTPS API instead of SMTP; required on Render's free plan, which blocks SMTP ports |
+| `RESEND_FROM` | Optional sender for Resend (default `Portfolio Contact <onboarding@resend.dev>`) |
 
 Front end (`client`), production only:
 
