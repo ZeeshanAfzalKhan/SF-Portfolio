@@ -1,0 +1,320 @@
+{
+  "personal": {
+    "name": "Zeeshan Afzal Khan",
+    "title": "Software Developer",
+    "roleFraming": "Salesforce Developer & MERN Full-Stack Engineer",
+    "email": "zeeshanafzalkhan107@gmail.com",
+    "phone": "+91 7033451256",
+    "location": "Noida, India",
+    "links": {
+      "github": "https://github.com/ZeeshanAfzalKhan",
+      "linkedin": "https://linkedin.com/in/zeeshanafzalkhan107",
+      "portfolioLive": "https://zeeshanafzalkhan.netlify.app",
+      "resumeFile": "/Zeeshan_Afzal_Khan_Resume.pdf",
+      "devto": "https://dev.to/zeeshanafzalkhan",
+      "trailhead": "https://www.salesforce.com/trailblazer/zeeshanafzalkhan"
+    },
+    "bio": "I'm an Associate Salesforce Developer at Quadrafort Technologies, building on the Salesforce platform with Apex, Lightning Web Components, SOQL/SOSL, triggers and Flows. I customise CRM orgs end to end, from custom objects, validation rules and process automation to roles, profiles, permission sets, reports and dashboards, through testing and deployment. Alongside Salesforce, I build full-stack web apps with React, Node.js and MongoDB, which helps me connect CRM solutions to the wider web. I focus on writing clean, maintainable code and enjoy collaborating with others to build innovative solutions."
+  },
+  "skills": {
+    "mernStack": [
+      "React.js",
+      "Redux Toolkit",
+      "JavaScript (ES6+)",
+      "HTML5",
+      "CSS3",
+      "TailwindCSS",
+      "Bootstrap",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "REST APIs",
+      "JWT Authentication",
+      "Cloudinary",
+      "React Router",
+      "Axios"
+    ],
+    "salesforce": [
+      "Administration",
+      "Reports & Dashboards",
+      "Profiles",
+      "Roles",
+      "Permission Sets",
+      "Custom Objects",
+      "Fields & Relationships",
+      "Apex",
+      "Lightning Web Components (LWC)",
+      "SOQL",
+      "SOSL",
+      "Triggers",
+      "Flows",
+      "Validation Rules",
+      "Workflow Rules",
+      "Deployment & Change Sets"
+    ],
+    "programmingLanguages": [
+      "JavaScript",
+      "Java",
+      "C",
+      "SQL"
+    ],
+    "databases": [
+      "MongoDB",
+      "MySQL"
+    ],
+    "toolsAndPlatforms": [
+      "Git",
+      "GitHub",
+      "Postman",
+      "VS Code",
+      "Chrome DevTools",
+      "Salesforce Developer Console",
+      "Netlify",
+      "Render",
+      "Vercel"
+    ],
+    "coreCsConcepts": [
+      "Data Structures & Algorithms",
+      "Object-Oriented Programming",
+      "Operating Systems",
+      "Computer Networks",
+      "DBMS",
+      "Computer Organization",
+      "Problem Solving"
+    ],
+    "integrationAndArchitecture": [
+      {
+        "title": "Salesforce Integrations",
+        "description": "Integrating MERN apps with Salesforce via REST/SOAP APIs, Webhooks, and Salesforce Connect."
+      },
+      {
+        "title": "Middleware Development",
+        "description": "Building custom Node.js middleware to sync data securely between external MongoDB/SQL databases and Salesforce CRM."
+      },
+      {
+        "title": "Identity & Access Management",
+        "description": "Implementing single sign-on (SSO) and OAuth workflows between web applications and Salesforce."
+      }
+    ]
+  },
+  "experience": [
+    {
+      "company": "Quadrafort Technologies",
+      "role": "Associate Salesforce Developer",
+      "startDate": "2026-07",
+      "endDate": "",
+      "bullets": [
+        "Working on Salesforce projects for clients including Ashiana, Fujifilm and PVR Cinemas.",
+        "Building Apex classes, triggers and Lightning Web Components to automate client business processes on Sales and Service Cloud.",
+        "Configuring Flows, validation rules and security settings, and integrating external systems through Salesforce REST APIs."
+      ],
+      "projects": [
+        "Ashiana",
+        "Fujifilm",
+        "PVR Cinemas"
+      ]
+    },
+    {
+      "company": "Quadrafort Technologies",
+      "role": "Application Engineer Trainee",
+      "startDate": "2026-01",
+      "endDate": "2026-06",
+      "bullets": [
+        "Worked on Salesforce CRM customization using Apex, Lightning Web Components (LWC), SOQL/SOSL, and declarative tools.",
+        "Developed custom objects, validation rules, workflows, process automation, and Apex triggers based on business requirements.",
+        "Configured roles, profiles, permission sets, reports, and dashboards, and participated in debugging, testing, and deployment."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Memoir – A Daily Journal",
+      "github": "https://github.com/ZeeshanAfzalKhan/Memoir",
+      "liveDemo": "https://memoir-a-daily-journal.onrender.com",
+      "stack": [
+        "React",
+        "Tailwind CSS",
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "Mongoose",
+        "Redux",
+        "Cloudinary",
+        "JWT",
+        "Bcrypt",
+        "Axios",
+        "Render"
+      ],
+      "description": "Developed a full-stack journaling platform with authentication, cloud image storage, and search/filter functionality. Built a responsive front end using React, Redux, and TailwindCSS with an optimized user experience.",
+      "problem": "Most journaling apps are either cluttered or lock entries away with no easy way to search them later. I wanted a private, distraction-free journal where entries, photos and moods are simple to add and quick to find again.",
+      "outcome": "A deployed full-stack app with secure JWT authentication, cloud image uploads via Cloudinary and fast search and filtering across entries.",
+      "overview": "Memoir is a full-stack journaling application designed to help users record, reflect, and organize their daily thoughts. It offers a clean, distraction-free interface for writing journal entries, attaching images, and reviewing past entries. Built with a focus on simplicity and privacy.",
+      "features": [
+        {
+          "title": "User-Friendly Interface",
+          "description": "A clean and intuitive design that makes journaling easy and enjoyable."
+        },
+        {
+          "title": "Secure Cloud Storage",
+          "description": "All entries are securely stored in the cloud, ensuring data safety and accessibility."
+        },
+        {
+          "title": "Image Uploads",
+          "description": "Easily attach images to your journal entries for a richer experience."
+        },
+        {
+          "title": "Search & Filter",
+          "description": "Quickly find specific entries using keywords, tags, or dates."
+        },
+        {
+          "title": "User Authentication",
+          "description": "Secure sign-up and login functionality to protect user data."
+        },
+        {
+          "title": "Entry Organization",
+          "description": "Automatically sorts entries by date for easy navigation."
+        }
+      ]
+    },
+    {
+      "name": "Portfolio with Dashboard",
+      "github": "https://github.com/ZeeshanAfzalKhan/PORTFOLIO",
+      "liveDemo": "https://hellozeeshan.netlify.app/",
+      "stack": [
+        "React",
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "Mongoose",
+        "JWT",
+        "Bcrypt",
+        "Axios",
+        "Cloudinary",
+        "Tailwind CSS",
+        "Netlify",
+        "Render",
+        "Nodemailer"
+      ],
+      "description": "A personal portfolio with a secure, JWT-protected Admin Dashboard for managing projects and personal details without touching the codebase.",
+      "overview": "The site features a clean UI, smooth navigation, and dark/light theme toggling for better user experience. Alongside the main portfolio interface, I’ve integrated a secure Admin Dashboard that allows authenticated access to manage content, making it easy to update project listings and personal details without touching the codebase.",
+      "features": [
+        {
+          "title": "Admin Dashboard",
+          "description": "A secure admin panel for managing portfolio content, accessible only to authenticated users."
+        },
+        {
+          "title": "Dynamic Project Management",
+          "description": "Easily add, update, or delete project entries through the admin dashboard."
+        },
+        {
+          "title": "Secure Authentication",
+          "description": "JWT-based authentication for secure access to the admin dashboard."
+        },
+        {
+          "title": "Protected Routes",
+          "description": "Admin-only access to certain routes, ensuring security and privacy."
+        },
+        {
+          "title": "Real-Time MongoDB Integration",
+          "description": "Data is stored in MongoDB, allowing real-time updates and persistence across sessions."
+        },
+        {
+          "title": "Change Password",
+          "description": "Option to change the password with encrypted storage for enhanced security."
+        },
+        {
+          "title": "Contact Form",
+          "description": "A contact form for easy communication, integrated with dashboard."
+        },
+        {
+          "title": "Dark/Light Mode",
+          "description": "Toggle between dark and light themes for a personalized viewing experience."
+        }
+      ],
+      "problem": "Updating a static portfolio meant editing code and redeploying for every small change. I wanted a portfolio whose content could be managed from a private admin dashboard instead.",
+      "outcome": "Projects, skills and messages are managed from a protected dashboard, so the site can be updated without touching the code."
+    },
+    {
+      "name": "Uber Clone – Ride Hailing App",
+      "github": "https://github.com/ZeeshanAfzalKhan/Uber-Clone",
+      "stack": [
+        "React.js",
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "TailwindCSS",
+        "Google Maps API",
+        "Socket.io"
+      ],
+      "description": "Built a MERN-based ride-hailing platform with live location tracking and secure authentication. Integrated Google Maps API and Socket.io for location suggestions, nearby rides, and real-time communication.",
+      "problem": "I wanted to understand how ride-hailing apps handle real-time communication between riders and drivers, including live location and ride status updates.",
+      "outcome": "A working rider and driver flow with Google Maps location suggestions and real-time updates over Socket.io."
+    }
+  ],
+  "achievementAreasForCaseStudies": [
+    {
+      "area": "Full-Stack Salesforce Integration",
+      "note": "React frontend + Node.js/Express middleware streaming customer portal data securely from Salesforce REST APIs.",
+      "realExampleProvided": false
+    },
+    {
+      "area": "Automation & Modernization",
+      "note": "Replaced legacy workflows with modern Flows + custom LWCs, improving UI responsiveness and process speed.",
+      "realExampleProvided": true,
+      "mapsToExperience": "Quadrafort Technologies — Application Engineer Trainee"
+    },
+    {
+      "area": "Database Optimization",
+      "note": "Designed relational SQL / MongoDB schemas for high-throughput apps bridging web and CRM systems.",
+      "realExampleProvided": false
+    }
+  ],
+  "education": [
+    {
+      "institution": "Accurate Institute of Management and Technology, Greater Noida (AKTU)",
+      "degree": "B.Tech in Computer Science and Engineering",
+      "startDate": "2022-11",
+      "endDate": "2026-05",
+      "score": "7.88 CGPA"
+    },
+    {
+      "institution": "Jeevan Public School, Motihari",
+      "degree": "XII (CBSE)",
+      "endDate": "2021-04",
+      "score": "73%"
+    }
+  ],
+  "achievements": [
+    "Solved 300+ Data Structures and Algorithms problems across coding platforms including LeetCode.",
+    "Built and deployed multiple full-stack projects.",
+    "Served as team project lead in academic MERN projects."
+  ],
+  "sitePreferences": {
+    "colorPalette": "Deep navy/charcoal base with a Salesforce blue #00A1E0 to teal #00D1B2 gradient accent.",
+    "defaultTheme": "Dark-first, with a light mode toggle.",
+    "siteType": "Single-page scrolling site, with separate project detail pages.",
+    "contactFormBackend": "Node/Express backend sending email via nodemailer.",
+    "sectionsToAddOrRemove": "Architecture section removed; the integration diagram now lives in the hero Flow canvas. Current sections: Hero, About, Skills, Experience, Projects, Contact, Footer."
+  },
+  "trailhead": {
+    "source": "Public Trailhead profile, fetched 2026-12-02. Update these numbers by hand as they change.",
+    "asOf": "2026-12-02",
+    "profileUrl": "https://www.salesforce.com/trailblazer/zeeshanafzalkhan",
+    "rank": "Ranger",
+    "points": 112775,
+    "badges": 159,
+    "trails": 26,
+    "superbadgeCount": 8,
+    "superbadges": [
+      "Flow Fundamentals",
+      "Flow Administration",
+      "Flow Optimization",
+      "Flow Interactions",
+      "Flow Debugging",
+      "Flow Error Handling",
+      "Approval Process Management",
+      "Approval Process Troubleshooting"
+    ],
+    "certifications": []
+  }
+}
