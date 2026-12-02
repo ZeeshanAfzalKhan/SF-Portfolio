@@ -1,54 +1,110 @@
 # Zeeshan Afzal Khan — Portfolio
 
-Single-page portfolio for a Salesforce Developer & MERN Full-Stack Engineer.
+Personal portfolio for a Salesforce Developer (Apex, LWC, Flows, integrations) who also builds full-stack MERN apps.
 
-- **client/** — React 18 + Vite + TypeScript, Tailwind CSS, Framer Motion, Lucide icons
-- **server/** — Node.js + Express API with one route, `POST /api/contact`, that validates input and emails it via nodemailer
+Live site: https://zeeshanafzalkhan.netlify.app
+
+## Features
+
+- Dark-first theme with a light mode toggle and themed scrollbar
+- Hero with an animated Flow Builder-style diagram of a web app talking to Salesforce
+- Sections: About, Skills (including Cross-Platform Integration), Experience, Projects, Contact
+- Separate detail page for each project, with a back button
+- Trailhead profile and stats
+- Resume view and download (`Zeeshan_Afzal_Khan_Resume.pdf`)
+- Contact form backed by an Express API that sends email through nodemailer, with rate limiting and a honeypot field
+- Responsive from small phones up to wide desktops; respects reduced-motion settings
+
+## Tech stack
+
+| Part | Stack |
+| --- | --- |
+| `client/` | React 18, Vite 5, TypeScript, Tailwind CSS 3, Framer Motion, React Router 6, lucide-react |
+| `server/` | Node.js, Express, TypeScript, nodemailer, express-rate-limit, cors, dotenv |
+
+## Project structure
+
+```
+portfolio/
+├── client/                  # Front end (static site)
+│   ├── public/              # favicon, resume PDF, Netlify _redirects
+│   └── src/
+│       ├── components/      # layout, sections, pages, ui
+│       └── data/            # portfolio_data.json + helpers that shape it
+└── server/                  # Contact API
+    └── src/                 # server.ts, routes/, middleware/
+```
 
 ## Editing content
 
-All content comes from `client/src/data/portfolio_data.json`. The files `skills.ts`, `projects.ts`, `experience.ts` and `profile.ts` only shape that data for the components.
+All site content lives in `client/src/data/portfolio_data.json`: bio, skills, experience, projects, Trailhead stats and links. The files `skills.ts`, `projects.ts`, `experience.ts` and `profile.ts` only shape that data for the components, so content changes don't need code changes.
 
-Any value that starts with `TODO` shows on the site as a visible amber placeholder. Replace it with real content and the placeholder disappears.
-
-Open TODOs:
-- `experience[0].bullets`: what you built or delivered on the Ashiana, Fujifilm and PVR Cinemas projects
-- `projects[].liveDemo`, `problem`, `outcome`
-- `achievementAreasForCaseStudies`: two areas have `realExampleProvided: false` and show as "coming soon" cards
-- Problem/outcome for the Automation & Modernization case study: in `client/src/data/projects.ts`
+To replace the resume, overwrite `client/public/Zeeshan_Afzal_Khan_Resume.pdf` and keep the same file name.
 
 ## Run locally
 
+Requires Node.js 18 or newer.
+
 ```bash
-# terminal 1: API
+# Terminal 1: API
 cd server
-cp .env.example .env      # fill in SMTP settings
+cp .env.example .env      # then fill in the SMTP settings
 npm install
 npm run dev               # http://localhost:5000
 
-# terminal 2: site
+# Terminal 2: site
 cd client
 npm install
 npm run dev               # http://localhost:5173 (proxies /api to :5000)
 ```
 
-Without SMTP settings the API returns 503, and the form offers a "Send by email instead" (mailto) link.
+If SMTP isn't configured, the API returns 503 and the form offers a "Send by email instead" (mailto) link.
+
+### Environment variables (`server/.env`)
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | API port (default `5000`; most hosts set this for you) |
+| `CORS_ORIGIN` | Comma-separated list of allowed front-end origins, e.g. `https://zeeshanafzalkhan.netlify.app` |
+| `SMTP_HOST`, `SMTP_PORT` | SMTP server, e.g. `smtp.gmail.com` and `465` |
+| `SMTP_USER`, `SMTP_PASS` | SMTP login. For Gmail, use a 16-character App Password, not your normal password |
+| `CONTACT_TO` | Address that receives contact form messages |
+
+Front end (`client`), production only:
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_URL` | Public URL of the deployed API, e.g. `https://your-api.onrender.com` (no trailing slash) |
+
+`.env` files are git-ignored. Never commit them.
 
 ## Deploy
 
-**Frontend (Netlify or Vercel)**
-- Base directory `client`, build command `npm run build`, publish directory `client/dist`
-- Environment variable: `VITE_API_URL=https://<your-api>.onrender.com`
-- `public/_redirects` already sends unknown paths to the SPA, so the 404 page works on Netlify
+The front end and the API are deployed separately from this repository. Deploy the API first so you have its URL for the front end.
 
-**Backend (Render or Railway)**
-- Root directory `server`, build command `npm install && npm run build`, start command `npm start`
-- Environment variables: everything in `.env.example`. Set `CORS_ORIGIN` to your live site URL
+### 1. API (Render, Railway or similar)
 
-**Checklist**
-- [ ] Fill in TODOs in `portfolio_data.json` and add the resume PDF
-- [ ] Create a Gmail App Password (or other SMTP) and set the server env vars
-- [ ] Deploy the server, then check `GET /api/health` returns `{"ok":true}`
-- [ ] Set `VITE_API_URL` on the frontend host and redeploy
-- [ ] Send a test message from the live site
-- [ ] Run Lighthouse (accessibility and performance) in both themes
+- Root directory: `server`
+- Build command: `npm install && npm run build`
+- Start command: `npm start`
+- Environment variables: everything from the table above. Set `CORS_ORIGIN` to your live site URL.
+- Check that `GET https://<your-api>/api/health` returns `{"ok":true}`.
+
+On a free Render plan the API sleeps when idle, so the first contact message after a quiet period can take a little longer to send.
+
+### 2. Front end (Netlify or Vercel)
+
+- Base directory: `client`
+- Build command: `npm run build`
+- Publish directory: `client/dist` (or `dist` if the host resolves it relative to the base directory)
+- Environment variable: `VITE_API_URL=https://<your-api>`
+- `client/public/_redirects` sends every path to the app, so project pages and refreshes work on Netlify. On Vercel, add an equivalent rewrite to `index.html`.
+
+### Deployment checklist
+
+- [ ] Push to GitHub and confirm `server/.env` is not in the repo
+- [ ] Deploy the API with its environment variables and check `/api/health`
+- [ ] Deploy the front end with `VITE_API_URL` set
+- [ ] Add the live site URL to `CORS_ORIGIN` on the API and redeploy it
+- [ ] Send a test message from the live contact form
+- [ ] Open a project page directly by URL and refresh it to confirm routing works
