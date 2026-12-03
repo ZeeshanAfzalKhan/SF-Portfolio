@@ -1,9 +1,7 @@
 import { experience, formatMonth } from '../../data/experience';
-import { isTodo } from '../../data/types';
 import { Badge } from '../ui/Badge';
 import { SectionHeading } from '../ui/SectionHeading';
 import { Timeline, type TimelineItem } from '../ui/Timeline';
-import { TodoNote } from '../ui/TodoNote';
 
 export function Experience() {
   const items: TimelineItem[] = experience.map((r) => ({
@@ -24,15 +22,9 @@ export function Experience() {
           </div>
         )}
         <ul className="list-disc space-y-1.5 pl-5 marker:text-sf">
-          {r.bullets.map((b) =>
-            isTodo(b) ? (
-              <li key={b} className="-ml-5 list-none">
-                <TodoNote text={b} />
-              </li>
-            ) : (
-              <li key={b}>{b}</li>
-            ),
-          )}
+          {r.bullets.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
         </ul>
       </>
     ),

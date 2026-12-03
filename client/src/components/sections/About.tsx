@@ -2,11 +2,9 @@ import { Cloud, Code2, GraduationCap, MapPin, Trophy } from 'lucide-react';
 import { education, formatMonth } from '../../data/experience';
 import { achievements, profile } from '../../data/profile';
 import { coreConcepts } from '../../data/skills';
-import { isTodo } from '../../data/types';
 import { Badge } from '../ui/Badge';
 import { Card } from '../ui/Card';
 import { SectionHeading } from '../ui/SectionHeading';
-import { TodoNote } from '../ui/TodoNote';
 import { TrailheadCard } from '../ui/TrailheadCard';
 
 export function About() {
@@ -17,7 +15,7 @@ export function About() {
 
         <div className="grid gap-6 lg:grid-cols-5">
           <Card className="lg:col-span-3">
-            {isTodo(profile.bio) ? <TodoNote text={profile.bio} /> : <p className="text-lg leading-relaxed">{profile.bio}</p>}
+            <p className="text-lg leading-relaxed">{profile.bio}</p>
 
             {/* Dual-expertise framing, using only the skill areas in the data file. */}
             <div className="mt-6 grid gap-4 sm:grid-cols-2">

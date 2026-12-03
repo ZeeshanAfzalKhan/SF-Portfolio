@@ -7,10 +7,6 @@ import { SectionHeading } from '../ui/SectionHeading';
 
 type Status = { kind: 'idle' | 'sending' | 'sent' } | { kind: 'error'; message: string };
 
-// In dev, Vite proxies /api to the Express server. In production set VITE_API_URL
-// to the deployed backend origin (e.g. https://your-api.onrender.com).
-const API_BASE = import.meta.env.VITE_API_URL ?? '';
-
 const mailtoHref = (name: string, message: string) =>
   `mailto:${profile.email}?subject=${encodeURIComponent(`Portfolio enquiry from ${name || 'a visitor'}`)}&body=${encodeURIComponent(message)}`;
 
@@ -24,12 +20,12 @@ export function Contact() {
     e.preventDefault();
     setStatus({ kind: 'sending' });
     try {
-      const res = await fetch(`${API_BASE}/api/contact`, {
+      // Same-origin call to the Netlify Function (see netlify/functions/contact.ts).
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
-        // Allows for a sleeping free-tier server waking up (~50s), but never hangs forever.
-        signal: AbortSignal.timeout(75_000),
+        signal: AbortSignal.timeout(20_000), // never leave the form stuck on "Sending…"
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'Something went wrong.');

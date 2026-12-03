@@ -2,18 +2,16 @@ import { ArrowLeft, ExternalLink, Github } from 'lucide-react';
 import { useEffect } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { findProject } from '../../data/projects';
-import { isTodo } from '../../data/types';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
-import { TodoNote } from '../ui/TodoNote';
 
-/** Labelled block; TODO values render as visible placeholders. */
+/** Labelled block; hidden when the value is missing or blank. */
 function Block({ label, value }: { label: string; value?: string }) {
-  if (value === undefined) return null;
+  if (!value?.trim()) return null;
   return (
     <div>
       <h2 className="mb-2 font-mono text-xs uppercase tracking-wider text-mern">{label}</h2>
-      {isTodo(value) ? <TodoNote text={value} /> : <p className="leading-relaxed text-muted">{value}</p>}
+      <p className="leading-relaxed text-muted">{value}</p>
     </div>
   );
 }
@@ -56,12 +54,10 @@ export function ProjectDetail() {
               <Github size={16} /> GitHub
             </Button>
           )}
-          {p.liveDemo && !isTodo(p.liveDemo) ? (
+          {p.liveDemo && (
             <Button href={p.liveDemo} target="_blank" rel="noreferrer">
               <ExternalLink size={16} /> Live demo
             </Button>
-          ) : (
-            p.liveDemo !== undefined && <Badge tone="todo">live demo: TODO</Badge>
           )}
         </div>
       </header>

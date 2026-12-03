@@ -1,1 +1,5 @@
+# API calls go to Netlify Functions (must come before the SPA fallback).
+/api/*    /.netlify/functions/:splat    200
+
+# Everything else is handled by the React app.
 /*    /index.html   200

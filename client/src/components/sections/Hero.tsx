@@ -2,7 +2,6 @@ import { useReducedMotion } from 'framer-motion';
 import { ArrowRight, Download, Eye } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { profile } from '../../data/profile';
-import { isTodo } from '../../data/types';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { FlowCanvas } from '../ui/FlowCanvas';
@@ -52,7 +51,6 @@ const rise = (i: number, className = '') => ({
 export function Hero() {
   const reduce = !!useReducedMotion();
   const word = useTypewriter(WORDS, reduce);
-  const hasResume = !isTodo(profile.links.resumeFile);
 
   return (
     <section id="top" className="relative flex min-h-[100svh] items-center overflow-hidden pt-16">
@@ -92,28 +90,18 @@ export function Hero() {
             <Button href="#projects" className="w-full sm:w-auto">
               View Projects <ArrowRight size={16} />
             </Button>
-            {hasResume ? (
-              <>
-                <Button href={profile.links.resumeFile} variant="ghost" download="Zeeshan_Afzal_Khan_Resume.pdf" className="w-full sm:w-auto">
-                  <Download size={16} /> Download Resume
-                </Button>
-                {/* Secondary, low-emphasis link: opens the PDF in the browser's viewer. */}
-                <a
-                  href={profile.links.resumeFile}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 self-center py-2 font-mono text-xs text-muted transition-colors hover:text-sf sm:self-auto"
-                >
-                  <Eye size={14} /> view resume
-                </a>
-              </>
-            ) : (
-              // TODO: add resume PDF and set personal.links.resumeFile in portfolio_data.json
-              <Button variant="ghost" disabled title="TODO: resume PDF not added yet" className="w-full sm:w-auto">
-                <Download size={16} /> Download Resume
-                <Badge tone="todo">TODO</Badge>
-              </Button>
-            )}
+            <Button href={profile.links.resumeFile} variant="ghost" download="Zeeshan_Afzal_Khan_Resume.pdf" className="w-full sm:w-auto">
+              <Download size={16} /> Download Resume
+            </Button>
+            {/* Secondary, low-emphasis link: opens the PDF in the browser's viewer. */}
+            <a
+              href={profile.links.resumeFile}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 self-center py-2 font-mono text-xs text-muted transition-colors hover:text-sf sm:self-auto"
+            >
+              <Eye size={14} /> view resume
+            </a>
           </div>
         </div>
 

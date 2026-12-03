@@ -1,11 +1,10 @@
 import { ArrowRight, ExternalLink, Github } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { allWork, slugify } from '../../data/projects';
-import { isTodo, type Project } from '../../data/types';
+import type { Project } from '../../data/types';
 import { Badge } from '../ui/Badge';
 import { Card } from '../ui/Card';
 import { SectionHeading } from '../ui/SectionHeading';
-import { TodoNote } from '../ui/TodoNote';
 
 function ProjectCard({ p, i }: { p: Project; i: number }) {
   if (p.comingSoon) {
@@ -13,15 +12,10 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
       <Card delay={i * 0.08} className="flex flex-col border-dashed opacity-90">
         <div className="flex items-center justify-between gap-2">
           <Badge>case study</Badge>
-          <Badge tone="todo">coming soon</Badge>
+          <Badge tone="soon">coming soon</Badge>
         </div>
         <h3 className="mt-4 text-xl font-semibold">{p.name}</h3>
         <p className="mt-2 text-sm text-muted">{p.description}</p>
-        {p.todo && (
-          <div className="mt-4">
-            <TodoNote text={p.todo} />
-          </div>
-        )}
       </Card>
     );
   }
@@ -36,7 +30,7 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
               <Github size={18} />
             </a>
           )}
-          {p.liveDemo && !isTodo(p.liveDemo) && (
+          {p.liveDemo && (
             <a href={p.liveDemo} target="_blank" rel="noreferrer" aria-label={`${p.name} live demo`} className="-m-2 p-2 text-muted hover:text-text">
               <ExternalLink size={18} />
             </a>

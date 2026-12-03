@@ -1,10 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+// To test the contact form locally, run `npx netlify dev` instead of `npm run dev`:
+// it serves the site and netlify/functions together and applies public/_redirects.
 export default defineConfig({
   plugins: [react()],
-  server: {
-    // In dev, forward /api calls to the Express server so the client can use relative URLs.
-    proxy: { '/api': 'http://localhost:5000' },
-  },
 });
