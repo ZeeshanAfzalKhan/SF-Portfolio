@@ -14,7 +14,7 @@
       "devto": "https://dev.to/zeeshanafzalkhan",
       "trailhead": "https://www.salesforce.com/trailblazer/zeeshanafzalkhan"
     },
-    "bio": "I'm an Associate Salesforce Developer at Quadrafort Technologies, building on the Salesforce platform with Apex, Lightning Web Components, SOQL/SOSL, triggers and Flows. I customise CRM orgs end to end, from custom objects, validation rules and process automation to roles, profiles, permission sets, reports and dashboards, through testing and deployment. Alongside Salesforce, I build full-stack web apps with React, Node.js and MongoDB, which helps me connect CRM solutions to the wider web. I focus on writing clean, maintainable code and enjoy collaborating with others to build innovative solutions."
+    "bio": "I'm an Associate Salesforce Developer at Quadrafort Technologies, building on the Salesforce platform with Apex, Lightning Web Components, SOQL/SOSL, triggers and Flows. I customise CRM orgs end to end, from custom objects, validation rules and process automation to roles, profiles, permission sets, reports and dashboards, through testing and deployment. Alongside Salesforce, I build full-stack web apps with React, Node.js and MongoDB, which helps me connect CRM solutions to the wider web. Right now I work on Salesforce projects for Ashiana, Fujifilm and PVR Cinemas, writing Apex, triggers and LWCs that automate their Sales and Service Cloud processes."
   },
   "skills": {
     "mernStack": [
@@ -90,10 +90,6 @@
       {
         "title": "Middleware Development",
         "description": "Building custom Node.js middleware to sync data securely between external MongoDB/SQL databases and Salesforce CRM."
-      },
-      {
-        "title": "Identity & Access Management",
-        "description": "Implementing single sign-on (SSO) and OAuth workflows between web applications and Salesforce."
       }
     ]
   },
@@ -261,7 +257,7 @@
       "area": "Automation & Modernization",
       "note": "Replaced legacy workflows with modern Flows + custom LWCs, improving UI responsiveness and process speed.",
       "realExampleProvided": true,
-      "mapsToExperience": "Quadrafort Technologies — Application Engineer Trainee"
+      "mapsToExperience": "Quadrafort Technologies, Application Engineer Trainee"
     },
     {
       "area": "Database Optimization",

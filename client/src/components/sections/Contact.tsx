@@ -1,4 +1,4 @@
-import { Github, Linkedin, Mail, Mountain, PenLine, Phone, Send } from 'lucide-react';
+import { Github, Linkedin, Mail, Mountain, PenLine, Send } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { profile } from '../../data/profile';
 import { Button } from '../ui/Button';
@@ -45,7 +45,6 @@ export function Contact() {
 
   const links = [
     { href: `mailto:${profile.email}`, label: profile.email, icon: Mail },
-    { href: `tel:${profile.phone.replace(/\s/g, '')}`, label: profile.phone, icon: Phone },
     { href: profile.links.github, label: 'GitHub', icon: Github },
     { href: profile.links.linkedin, label: 'LinkedIn', icon: Linkedin },
     { href: profile.links.trailhead, label: 'Trailhead', icon: Mountain },

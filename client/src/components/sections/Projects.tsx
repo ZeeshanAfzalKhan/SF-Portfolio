@@ -7,19 +7,6 @@ import { Card } from '../ui/Card';
 import { SectionHeading } from '../ui/SectionHeading';
 
 function ProjectCard({ p, i }: { p: Project; i: number }) {
-  if (p.comingSoon) {
-    return (
-      <Card delay={i * 0.08} className="flex flex-col border-dashed opacity-90">
-        <div className="flex items-center justify-between gap-2">
-          <Badge>case study</Badge>
-          <Badge tone="soon">coming soon</Badge>
-        </div>
-        <h3 className="mt-4 text-xl font-semibold">{p.name}</h3>
-        <p className="mt-2 text-sm text-muted">{p.description}</p>
-      </Card>
-    );
-  }
-
   return (
     <Card delay={i * 0.08} className="flex flex-col">
       <div className="flex items-center justify-between gap-2">

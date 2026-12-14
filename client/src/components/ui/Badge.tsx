@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
 
-type Tone = 'default' | 'sf' | 'mern' | 'soon';
+type Tone = 'default' | 'sf' | 'mern';
 
 const tones: Record<Tone, string> = {
   default: 'border-line/15 text-muted',
   sf: 'border-sf/40 text-sf',
   mern: 'border-mern/40 text-mern',
-  soon: 'border-amber-500/50 text-amber-600 dark:text-amber-400 border-dashed', // "coming soon" case studies
 };
 
 /** CLI-style tag: square-ish corners, monospace, thin border. */

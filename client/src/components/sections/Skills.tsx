@@ -61,7 +61,7 @@ export function Skills() {
               Cross-Platform <span className="text-gradient">Integration</span>
             </h3>
           </div>
-          <ul className="mt-5 grid gap-4 md:grid-cols-3">
+          <ul className="mt-5 grid gap-4 md:grid-cols-2">
             {integrationSkills.map((s) => (
               <li key={s.title} className="rounded-lg border border-line/10 bg-bg/40 p-4">
                 <p className="font-mono text-sm text-sf">{s.title}</p>

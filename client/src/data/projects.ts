@@ -6,30 +6,21 @@ const projects: Project[] = data.projects.map((p) => ({ ...p, kind: 'project' as
 // The Automation case study maps to the trainee role (see achievementAreasForCaseStudies.mapsToExperience).
 const quadrafort = data.experience.find((e) => e.role === 'Application Engineer Trainee');
 
-// Case studies come from achievementAreasForCaseStudies. Areas with
-// realExampleProvided: false become clearly marked "Coming soon" cards.
-const caseStudies: Project[] = data.achievementAreasForCaseStudies.map((a) => {
-  if (a.realExampleProvided) {
-    return {
-      name: a.area,
-      kind: 'case-study' as const,
-      description: a.note,
-      context: a.mapsToExperience,
-      // Stack limited to tools named in the Quadrafort experience entry.
-      stack: ['Flows', 'Lightning Web Components (LWC)', 'Apex', 'SOQL'],
-      problem: 'Legacy workflow rules and process builders were slow, hard to maintain and gave users a clunky interface.',
-      outcome: 'Processes moved to modern Flows with custom LWCs, giving users a faster, more responsive interface that is easier to maintain.',
-      detail: quadrafort?.bullets[1],
-    };
-  }
-  return {
+// Case studies come from achievementAreasForCaseStudies. Areas without a real
+// example (realExampleProvided: false) stay hidden until they are written up.
+const caseStudies: Project[] = data.achievementAreasForCaseStudies
+  .filter((a) => a.realExampleProvided)
+  .map((a) => ({
     name: a.area,
     kind: 'case-study' as const,
     description: a.note,
-    stack: [],
-    comingSoon: true,
-  };
-});
+    context: a.mapsToExperience,
+    // Stack limited to tools named in the Quadrafort experience entry.
+    stack: ['Flows', 'Lightning Web Components (LWC)', 'Apex', 'SOQL'],
+    problem: 'Legacy workflow rules and process builders were slow, hard to maintain and gave users a clunky interface.',
+    outcome: 'Processes moved to modern Flows with custom LWCs, giving users a faster, more responsive interface that is easier to maintain.',
+    detail: quadrafort?.bullets[1],
+  }));
 
 export const allWork: Project[] = [...projects, ...caseStudies];
 
@@ -37,4 +28,4 @@ export const allWork: Project[] = [...projects, ...caseStudies];
 export const slugify = (name: string) =>
   name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export const findProject = (slug?: string) => allWork.find((p) => !p.comingSoon && slugify(p.name) === slug);
+export const findProject = (slug?: string) => allWork.find((p) => slugify(p.name) === slug);

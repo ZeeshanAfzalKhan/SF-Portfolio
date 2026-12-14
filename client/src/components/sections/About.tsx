@@ -72,7 +72,7 @@ export function About() {
         <TrailheadCard />
 
         <div className="mt-8 flex flex-wrap gap-2">
-          <span className="mr-1 self-center font-mono text-xs text-muted">core_cs:</span>
+          <span className="mr-1 self-center text-sm text-muted">Core CS</span>
           {coreConcepts.map((c) => (
             <Badge key={c}>{c}</Badge>
           ))}

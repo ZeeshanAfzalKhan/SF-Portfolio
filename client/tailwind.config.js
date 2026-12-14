@@ -27,7 +27,6 @@ export default {
         accent: 'linear-gradient(135deg, rgb(var(--accent-sf)), rgb(var(--accent-mern)))',
       },
       keyframes: {
-        blink: { '0%,49%': { opacity: '1' }, '50%,100%': { opacity: '0' } },
         mesh: {
           '0%,100%': { transform: 'translate(0,0) scale(1)' },
           '50%': { transform: 'translate(4%, -3%) scale(1.08)' },
@@ -48,7 +47,6 @@ export default {
         },
       },
       animation: {
-        blink: 'blink 1s step-end infinite',
         mesh: 'mesh 18s ease-in-out infinite',
         dash: 'dash 1.2s linear infinite',
         // Plain CSS so content is always visible at the end, even if JS animation stalls.

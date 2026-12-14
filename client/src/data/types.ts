@@ -20,7 +20,6 @@ export interface Project {
   detail?: string; // supporting fact taken from the data file
   overview?: string; // longer write-up shown in the details panel
   features?: { title: string; description: string }[];
-  comingSoon?: boolean; // case study with no real example yet
 }
 
 export interface Role {
