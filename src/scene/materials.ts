@@ -70,17 +70,7 @@ export function toonUnique(color: string, opts: THREE.MeshToonMaterialParameters
   return new THREE.MeshToonMaterial({ color, gradientMap: gradientMap(), ...opts });
 }
 
-/** Small seeded RNG so the forest looks the same on every visit. */
-export function rng(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export { rng } from '../rng';
 
 /** Wobbly coastline: radius multiplier for an angle. */
 export const coast = (a: number) => 1 + 0.045 * Math.sin(3 * a + 0.4) + 0.03 * Math.sin(7 * a + 1.3) + 0.015 * Math.sin(13 * a);
