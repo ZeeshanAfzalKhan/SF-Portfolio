@@ -51,15 +51,31 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 // The camera looks in from 45° (the +x/+z corner), so the front of the island
 // holds experience, projects and contact.
-const projects = data.projects.map((p, i, all) => {
-  const n = all.length;
-  const angle = n === 1 ? 78 : 52 + (i * 50) / (n - 1);
-  const r = n > 4 && i % 2 === 1 ? 13.8 : 11.5;
-  return place(
-    { id: `project-${i}`, kind: 'hut', name: shortProjectName(p.name), tag: 'Project', footprint: 1.4, height: 3.3, projectIndex: i },
-    r,
-    angle,
-  );
+/**
+ * Hut positions for n projects. Up to 4 sit on one ring (r 11.5, 52° to 102°).
+ * More than 4 alternate between an inner and an outer ring so neighbours stay apart.
+ */
+export function layoutProjects(n: number): Array<{ x: number; z: number }> {
+  return Array.from({ length: n }, (_, i) => {
+    const angle = n === 1 ? 78 : 52 + (i * 50) / (n - 1);
+    const r = n > 4 && i % 2 === 1 ? 14.2 : 11.5;
+    return { x: r * Math.sin(deg(angle)), z: r * Math.cos(deg(angle)) };
+  });
+}
+
+const projects = layoutProjects(data.projects.length).map((pos, i) => {
+  const p = data.projects[i];
+  return {
+    id: `project-${i}`,
+    kind: 'hut' as const,
+    name: shortProjectName(p.name),
+    tag: 'Project',
+    ...pos,
+    rotation: Math.atan2(-pos.x, -pos.z),
+    footprint: 1.4,
+    height: 3.3,
+    projectIndex: i,
+  };
 });
 
 export const buildings: BuildingDef[] = [
