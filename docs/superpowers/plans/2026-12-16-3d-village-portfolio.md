@@ -1,0 +1,400 @@
+# 3D Village Portfolio Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** A new, standalone portfolio in `Portfolio/3dportfolio/`. It is an explorable, cartoon, low-poly 3D village in the village-builder game genre, where each building opens one part of `portfolio_data.json`.
+
+**Architecture:** Vite + React SPA. A full-screen React Three Fiber `<Canvas>` renders a floating island village built entirely from procedural primitives, with no model or texture files. A DOM HUD and side panels sit on top. One small module-level store (`useSyncExternalStore`) is shared by the scene and the DOM UI. Pure logic (layout, routing, camera math, formatting) lives in plain TS modules with unit tests. The visuals are checked with headless Edge screenshots.
+
+**Tech Stack:** React 18.3, TypeScript (strict), Vite 5, three 0.170, @react-three/fiber 8.x, @react-three/drei 9.x, lucide-react, Vitest + jsdom + @testing-library/react.
+
+**Spec:** None written. The user skipped the design step and asked straight for a plan, so the **Design** section below stands in for the spec. Content source: `Portfolio/portfolio_data.json`.
+
+## Global Constraints
+
+- All content is read from `../portfolio_data.json` (the root copy), imported directly. Never copy it and never invent facts, numbers or clients.
+- Do not show the phone number. It was removed from the live site in commit `02a045b`.
+- Do not show `achievementAreasForCaseStudies`, since unfinished case studies are hidden on the live site.
+- Use the genre only, with original art: no Clash of Clans names, characters, building designs, UI art, sounds or logos. Building names come from the table below.
+- No external 3D models, textures or audio. Everything is built from three.js primitives, ExtrudeGeometry, LatheGeometry and CapsuleGeometry.
+- Pinned versions: `react ^18.3.1`, `@react-three/fiber ^8.17.10` (v9 needs React 19), `@react-three/drei ^9.117.3`, `three ^0.170.0`.
+- Do not modify anything in `Portfolio/portfolio/` (the live site).
+- Resume link: `/Zeeshan_Afzal_Khan_Resume.pdf` (already copied into `3dportfolio/public/`).
+- A plain-text "Quick View" of all content is always one click away and is the automatic fallback when WebGL is unavailable.
+- Respect `prefers-reduced-motion`: no drop-in intro, instant camera moves, villagers stand still.
+- Fonts: `Lilita One` (headings, labels, buttons) and `Nunito` 500/700/800 (body), from Google Fonts.
+- Canvas `dpr={[1, 1.75]}`, `flat` (no tone mapping, so the cartoon colours stay vivid), soft shadows.
+
+## Design
+
+**Look.** A round floating island (radius 17, wobbly coastline) with a grass top, dirt sides, a rocky underside, a sand rim and low-poly animated water reaching into sky-blue fog (`#9fdcff`). Materials are cel-shaded `MeshToonMaterial` with a 3-tone gradient map. Palette: grass `#78c850`, stone `#d8d2c6`, wood `#a86d3f`, roof red `#e0503c`, roof blue `#2f86d8`, plus the user's accents, Salesforce blue `#00a1e0` and teal `#00d1b2`, on banners, the spire and the HUD. The HUD is chunky and game-like: wood headers `#7a4a26`, parchment bodies `#fdf3dc`, thick dark outlines `#3b2414`, and green press-down buttons `#6cc04a`.
+
+**Buildings → content** (the camera looks in from the +x/+z corner, so the front holds the key content):
+
+| id | Building | Placement (radius, angle°) | Panel content |
+|---|---|---|---|
+| `keep` | The Keep (castle, center) | 0, 0 (faces 45°) | name, roleFraming, bio, location, current client projects (`experience[0].projects`), links (GitHub, LinkedIn, dev.to, Trailhead, Resume) |
+| `guild` | Guild Hall | 9.5, 10 | `experience[]` timeline: role, company, date range, bullets, client chips |
+| `project-i` | Project Hut ×N | 11.5, 52→102 spread (second ring at 13.8 if N>4) | one project: stack chips, description, problem, outcome, overview, features, GitHub/Live links, prev/next |
+| `post` | Messenger Post | 10, 128 | email (mailto + copy), LinkedIn, GitHub, dev.to, location |
+| `spire` | Salesforce Spire | 9.5, 165 | `skills.salesforce` chips + `integrationAndArchitecture` cards |
+| `lookout` | Trailhead Lookout | 11.5, 205 | rank, points, badges, trails, superbadges list, "as of" date, profile link; certifications only if non-empty |
+| `monument` | Trophy Monument | 9.5, 245 | `achievements[]` |
+| `forge` | Web Forge | 9.5, 285 | MERN stack, languages, databases, tools & platforms chip groups |
+| `library` | Library | 10.5, 325 | `education[]` cards + `coreCsConcepts` chips |
+
+Each label tag is computed from the data, never invented: "2 roles", "16 skills", "Ranger", "3 achievements".
+
+**Life and animation.** On "Enter village", the camera swoops in from high above and the buildings drop in one after another (bounce, squash, dust ring). After that, flags ripple, smoke rises from the Keep and the Forge, sparks float above the forge, a cloud bobs and a crystal spins over the spire, a trophy turns on the monument, a paper plane circles the post, a windmill turns, a boat bobs at the dock, clouds drift and cast moving shadows, water waves and the foam ring pulses, and 6 villagers walk between buildings along the paths. On hover: a gold pulsing ring and an enlarged label. On click: squash-stretch, a sparkle burst, and the camera glides to the building while the panel slides in.
+
+**Controls.** Drei `MapControls`: drag to pan, scroll/pinch to zoom (12–60), right-drag/two-finger to rotate, polar angle 0.5–1.1 rad, target clamped inside the island. A bottom dock of building buttons gives keyboard and touch access. Esc closes the panel.
+
+**HUD.** Splash ("Zeeshan's Dev Village", roleFraming, Enter / Quick View). Top-left: player card (initials shield, name, title). Top-right: Trailhead resource bars that count up (points, badges, trails, superbadges) and open the Lookout. Bottom-left: Quick View and Resume. Bottom-center: building dock. A first-visit hint toast shows for 6 s.
+
+## Already on disk (from the start that was stopped)
+
+`package.json`, `vite.config.ts` (allows serving `..`), `tsconfig.json`, `index.html`, `public/favicon.svg`, `public/Zeeshan_Afzal_Khan_Resume.pdf`, `src/data.ts`, `src/village.ts`, `src/store.ts`, `src/scene/materials.ts`, `src/scene/parts.tsx`, and `node_modules` (installed). Task 1 and Task 2 check these against this plan and add tests rather than rewriting them.
+
+## Review Focus
+
+1. **Projects with missing fields** (Uber Clone has no `liveDemo`, `overview` or `features`): the panel and Quick View leave those sections out. No "undefined", empty headings or dead buttons. Test in Task 10.
+2. **The project count changes** (1, 3 or 6 projects): huts never overlap each other or another building. Test in Task 2.
+3. **Dragging the map and releasing over a building** must not open it. Only a pointer movement of 6 px or less counts as a click. Test in Task 3.
+4. **No WebGL** (old device, blocked GPU, jsdom): the app shows Quick View with every section instead of a blank screen. Test in Task 11.
+5. **Portrait phone (390×844):** the first view frames the whole island, the panel is a bottom sheet, and the camera shifts so the chosen building sits above the sheet. Tests in Task 3, plus a screenshot in Task 12.
+
+---
+
+### Task 1: Scaffold, test harness and data helpers
+
+**Files:**
+- Modify: `package.json` (add devDeps `vitest ^2.1.0`, `jsdom ^25.0.0`, `@testing-library/react ^16.0.0`, script `"test": "vitest run"`)
+- Create: `vitest.config.ts` (environment `jsdom`, `server.fs.allow: ['..']`)
+- Verify: `src/data.ts`
+- Test: `src/data.test.ts`
+
+**Interfaces:**
+- Produces: `data: PortfolioData`, `formatMonth(v?: string): string`, `formatRange(start?: string, end?: string): string`, `shortProjectName(name: string): string`, `initials: string`, `firstName: string`, and the types `Project`, `Experience`, `Education`, `Feature`, `PortfolioData`.
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+test('formatMonth', () => {
+  expect(formatMonth('2026-07')).toBe('Jul 2026');
+  expect(formatMonth('')).toBe('Present');
+  expect(formatMonth(undefined)).toBe('Present');
+});
+test('formatRange', () => {
+  expect(formatRange('2026-01', '2026-06')).toBe('Jan 2026 – Jun 2026');
+  expect(formatRange(undefined, '2021-04')).toBe('Apr 2021');
+});
+test('shortProjectName', () => {
+  expect(shortProjectName('Memoir – A Daily Journal')).toBe('Memoir');
+  expect(shortProjectName('Portfolio with Dashboard')).toBe('Portfolio with Dashboard');
+});
+test('identity comes from the JSON', () => {
+  expect(initials).toBe('ZK');
+  expect(firstName).toBe('Zeeshan');
+  expect(data.projects.length).toBeGreaterThan(0);
+});
+```
+
+- [ ] **Step 2:** Run `npm install && npm test`. Expected: the tests fail if `data.ts` doesn't match, and pass otherwise. Fix `data.ts` until they pass.
+- [ ] **Step 3:** Run `npx tsc --noEmit`. Expected: no errors.
+- [ ] **Step 4: Commit.** Run `git init` in `3dportfolio/`, add a `.gitignore` (`node_modules`, `dist`), then commit with "chore: scaffold 3D village portfolio".
+
+### Task 2: Village layout, path network and scatter
+
+**Files:**
+- Verify: `src/village.ts`
+- Create: `src/paths.ts`
+- Test: `src/village.test.ts`, `src/paths.test.ts`
+
+**Interfaces:**
+- Consumes: `data`, `shortProjectName` (Task 1).
+- Produces (village.ts): `BuildingKind`, `BuildingDef { id, kind, name, tag, x, z, rotation, footprint, height, projectIndex? }`, `buildings: BuildingDef[]`, `buildingById(id: string | null): BuildingDef | null`, `doorPoint(b): [number, number]`, `destinations: BuildingDef[]`, and the constants `ISLAND_RADIUS=17`, `PLAZA_INNER=3.8`, `PLAZA_OUTER=5.2`, `PLAZA_WALK=4.5`. To make overlap testable, extract `layoutProjects(n: number): Array<{x:number; z:number}>`.
+- Produces (paths.ts): `pathSegments(): Array<{from:[number,number]; to:[number,number]}>` (plaza edge → each door), `routeBetween(a: BuildingDef, b: BuildingDef): Array<[number, number]>`, `scatter(count: number, seed: number, minGap: number): Array<[number, number]>` (tree, rock and flower spots).
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+test.each([1, 3, 6])('%i project huts never overlap anything', (n) => {
+  const fixedBuildings = buildings.filter(b => b.kind !== 'hut');
+  const all = [...fixedBuildings, ...layoutProjects(n).map(p => ({ ...p, footprint: 1.4 }))];
+  for (const a of all) for (const b of all) if (a !== b)
+    expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(a.footprint + b.footprint + 0.5);
+});
+test('every building sits inside the island', () => {
+  for (const b of buildings) expect(Math.hypot(b.x, b.z) + b.footprint).toBeLessThan(ISLAND_RADIUS - 1);
+});
+test('one hut per project, labels from data', () => {
+  expect(buildings.filter(b => b.kind === 'hut')).toHaveLength(data.projects.length);
+  expect(buildingById('guild')!.tag).toBe(`${data.experience.length} roles`);
+});
+test('route walks around the Keep, never through it', () => {
+  const r = routeBetween(buildingById('forge')!, buildingById('post')!);
+  expect(r[0]).toEqual(doorPoint(buildingById('forge')!));
+  expect(r.at(-1)).toEqual(doorPoint(buildingById('post')!));
+  for (const [x, z] of r) expect(Math.hypot(x, z)).toBeGreaterThan(PLAZA_INNER);
+});
+test('scatter avoids buildings, paths, plaza and the coast, and is deterministic', () => {
+  const pts = scatter(70, 7, 1.1);
+  expect(pts).toEqual(scatter(70, 7, 1.1));
+  for (const [x, z] of pts) {
+    const r = Math.hypot(x, z);
+    expect(r).toBeGreaterThan(PLAZA_OUTER + 0.5);
+    expect(r).toBeLessThan(ISLAND_RADIUS - 1.5);
+    for (const b of buildings) expect(Math.hypot(x - b.x, z - b.z)).toBeGreaterThan(b.footprint + 1.2);
+  }
+});
+```
+
+- [ ] **Step 2:** Run `npm test`. Expected: the paths and `layoutProjects` tests fail.
+- [ ] **Step 3: Implement.** `routeBetween` goes: door A → plaza point at A's angle (radius `PLAZA_WALK`) → arc along the shorter direction in ≤10° steps → plaza point at B's angle → door B. Angles use `Math.atan2(x, z)`. `scatter` uses the seeded `rng(seed)` from `materials.ts`, rejection sampling with a 2000-try cap, and also rejects points within 1.1 of any `pathSegments()` segment and within `minGap` of each other.
+- [ ] **Step 4:** Run `npm test`. Expected: PASS.
+- [ ] **Step 5: Commit:** "feat: village layout and path network".
+
+### Task 3: Store and camera math
+
+**Files:**
+- Verify: `src/store.ts`
+- Create: `src/camera.ts`
+- Test: `src/camera.test.ts`
+
+**Interfaces:**
+- Produces (store.ts): `State { selected, hovered, started, startedAt, quickView }`, `store.get/set/subscribe`, `useStore(selector)`, `prefersReducedMotion(): boolean`.
+- Produces (camera.ts):
+  - `HOME_DIR = normalize(1, 1.1, 1)`, `framingDistance(aspect: number): number`, which is 40 at 16:9 and grows for narrow screens, clamped to 60.
+  - `focusPose(b: BuildingDef, camDir: Vec3, fovDeg: number, viewport: {w:number; h:number}): { target: Vec3; position: Vec3 }`. Distance is 24 for the Keep and 17 otherwise. When `w >= 900`, the side panel is 420 px wide and the target shifts along camera-right so the building is centred in the uncovered area. When `w < 900`, the bottom sheet covers 55% of the height and the target shifts along negative screen-up so the building sits in the top 45%.
+  - `isClick(deltaPx: number): boolean`, true when the movement is 6 px or less.
+  - `clampTarget(t: Vec3, maxR = 16): Vec3`.
+  - `Vec3 = [number, number, number]`, so the module has no three.js dependency and is testable, plus the helpers `sub(a, b)`, `dot(a, b)`, `rightOf(camDir)` and `screenUpOf(camDir)` (all on `Vec3`).
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+test('isClick', () => { expect(isClick(0)).toBe(true); expect(isClick(6)).toBe(true); expect(isClick(7)).toBe(false); });
+test('portrait frames wider than landscape', () => {
+  expect(framingDistance(16 / 9)).toBeCloseTo(40, 0);
+  expect(framingDistance(390 / 844)).toBeGreaterThan(framingDistance(16 / 9));
+  expect(framingDistance(0.2)).toBeLessThanOrEqual(60);
+});
+test('desktop focus shifts target to camera-right, mobile shifts it down', () => {
+  const b = buildingById('forge')!;
+  const desk = focusPose(b, HOME_DIR, 35, { w: 1440, h: 900 });
+  const mob = focusPose(b, HOME_DIR, 35, { w: 390, h: 844 });
+  // project (target - building) onto camera-right / screen-up and assert sign
+  expect(dot(sub(desk.target, [b.x, 0, b.z]), rightOf(HOME_DIR))).toBeGreaterThan(0);
+  expect(dot(sub(mob.target, [b.x, 0, b.z]), screenUpOf(HOME_DIR))).toBeLessThan(0);
+});
+test('clampTarget keeps the view over the island', () => {
+  expect(Math.hypot(...clampTarget([30, 0, 0]).filter((_, i) => i !== 1) as [number, number])).toBeCloseTo(16);
+});
+```
+
+- [ ] **Step 2:** Run `npm test`. Expected: FAIL (`camera.ts` missing).
+- [ ] **Step 3: Implement `camera.ts`.** The world shift for the panel is `(2·d·tan(fov/2)·aspect) · (panelW/2) / w`.
+- [ ] **Step 4:** Run `npm test`. Expected: PASS.
+- [ ] **Step 5: Commit:** "feat: store and camera math".
+
+### Task 4: Island environment
+
+**Files:**
+- Verify: `src/scene/materials.ts` (`C` palette, `toon()`, `toonUnique()`, `rng()`, `coast(angle)`), `src/scene/parts.tsx` (`Box`, `Cyl`, `Cone`, `Ball`, `Dome`, `Roof`, `Flag`, `Spin`, `Bob`)
+- Create: `src/scene/Island.tsx` (terrain, beach, foam ring, plaza, path strips), `src/scene/Water.tsx`, `src/scene/Nature.tsx` (instanced trees, rocks, flowers, grass tufts), `src/scene/Decor.tsx` (windmill at r14.8/350°, dock and bobbing boat at 35°, from r16.8 outward), `src/scene/Clouds.tsx`, `src/scene/World.tsx` (lights, fog, background, composes everything), `src/scene/Scene.tsx` (`<Canvas>`), `src/main.tsx`, `src/App.tsx` (minimal: renders `<Scene/>`), `src/styles.css`
+
+**Interfaces:**
+- Consumes: `pathSegments`, `scatter` (Task 2); `coast`, `toon`, `C` (materials).
+- Produces: `<Scene />`, which takes no props and reads the store.
+
+- [ ] **Step 1: Build the terrain.** The grass and dirt layer is `CylinderGeometry(17, 15.5, 1.2, 64)` with materials `[dirt, grass, dirt]` and its top at y=0. Below it, the underside is `CylinderGeometry(15.5, 11, 3, 64)` in rock colour. The sand rim is `CylinderGeometry(18.2, 18.6, 0.6, 64)` with its top at y=-0.45. All three have their vertex x/z scaled by `coast(atan2(z, x))`. The foam is a `RingGeometry(18.4, 19.2, 64)` with the same coast noise and pulsing opacity.
+- [ ] **Step 2: Build the water.** `PlaneGeometry(140, 140, 70, 70)` at y=-0.6 with `MeshStandardMaterial({ color:'#3fb7e8', flatShading:true, roughness:0.3, transparent:true, opacity:0.92 })`. Each frame, displace local z by `sin(x·0.35+t)·0.12 + cos(y·0.3+1.3t)·0.1`. Flat shading derives normals in the shader, so don't call `computeVertexNormals`.
+- [ ] **Step 3: Lay out the plaza and paths.** The plaza is a `RingGeometry(PLAZA_INNER, PLAZA_OUTER, 48)` at y=0.02 in `C.plaza`. Each path is a box `[1.3, 0.06, L]` at y=0.04 in `C.path`, one per `pathSegments()` entry.
+- [ ] **Step 4: Add nature.** Use drei `<Instances>`: 70 trees from `scatter(70, 7, 1.1)` (cylinder trunk + 2 stacked cones, random scale 0.8–1.3), 25 rocks (dodecahedrons, some placed on the sand rim and in the water), 120 flowers and 200 grass tufts (tiny cones).
+- [ ] **Step 5: Add the sky and lights.** Background and `Fog('#9fdcff', 45, 110)`; `hemisphereLight('#ffffff', C.grass, 1)`; `directionalLight` at (18, 30, 10), intensity ≈2.6, `castShadow`, mapSize 2048, shadow camera ±24, near 1, far 80. Add 6 cloud clusters of 4–6 spheres each at y 14–18, drifting +x and wrapping at ±40, with `castShadow`.
+- [ ] **Step 6: Set up the canvas.** `<Canvas shadows flat dpr={[1, 1.75]} camera={{ fov: 35, position: [22, 24, 22] }}>` plus drei `MapControls` (a placeholder; Task 7 owns the final settings).
+- [ ] **Step 7: Verify.** Run `npm run build && npx vite preview --port 4173`, then:
+  `"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=1440,900 --virtual-time-budget=6000 --screenshot="$SCRATCH/island.png" http://localhost:4173/`
+  Expected: an island with a wobbly coast, sand rim, waves fading into fog, trees clear of the paths and plaza, visible shadows. Read the PNG and fix anything that looks wrong.
+- [ ] **Step 8: Commit:** "feat: island environment".
+
+### Task 5: Building models
+
+**Files:**
+- Create: `src/scene/effects.tsx` (`Smoke`, `Embers`, `Sparkles`, `DustRing`), and `src/scene/buildings/{Keep,GuildHall,ProjectHut,MessengerPost,SalesforceSpire,TrailheadLookout,TrophyMonument,WebForge,Library}.tsx`, plus `src/scene/buildings/index.ts` exporting `MODELS: Record<BuildingKind, (p: { def: BuildingDef }) => JSX.Element>`
+
+**Interfaces:**
+- Consumes: `parts.tsx` primitives, `C`, `toon`, `toonUnique`.
+- Produces: `MODELS`; `<Sparkles trigger={number} />` (a burst of 14 gold octahedrons, 0.8 s); `<DustRing trigger={number} radius={number} />`.
+
+Every model sits on y=0, faces local +Z, fits within its `footprint` and stays below its `height`.
+
+- [ ] **Step 1: Model the Keep.** Stone plinth 5×0.6×5; walls 4×2.2×4 with crenellations every 0.8; 4 corner towers (cyl r0.6–0.7, h3.4, blue cone roofs); a central tower (cyl r1.1–1.25, h3, 10 segments) with a red cone roof and a pole and flag (`C.sfBlue`) at y≈8.4; a door, glowing windows (`C.glow` emissive), and a smoke puff off a side tower.
+- [ ] **Step 2: Model the Guild Hall and Project Huts.** Guild Hall: a timber hall 4×1.8×2.4 on a 4.4×0.4×2.8 base, a navy gable roof turned 90°, 4 porch pillars and two hanging banners (`sfBlue`, `teal`). Hut: plaster walls 1.8×1.2×1.6, a gable roof coloured by `projectIndex` from `[roofRed, roofBlue, '#8a5cc7', '#e9a93b', roofTeal]`, a door, a glowing window and a little signpost.
+- [ ] **Step 3: Model the Messenger Post and Salesforce Spire.** Post: a small booth, a blue mailbox on a post with a red flag, and a paper plane (a flattened 3-sided cone) circling at r2, y2.5, facing its direction of travel. Spire: an octagonal base, a white tower (r0.9–1.1, h4.5) with `sfBlue` bands, a balcony, a blue cone roof, a spinning teal emissive crystal on the tip and a bobbing cloud above it.
+- [ ] **Step 4: Model the Lookout, Monument, Forge and Library.** Lookout: 4 wooden legs h3, braces, a platform at y3.1 with a railing, a 4-sided cone roof, a green flag (`#2e844a`) and a ladder. Monument: 3 stepped plinths, a marble pillar and a gold trophy (LatheGeometry profile plus 2 torus handles) turning slowly, with 3 orbiting gold stars. Forge: a plaster and timber workshop, a red gable roof, a stone chimney with `Smoke` and `Embers`, a glowing orange window, an anvil and barrels. Library: a round body (r1.4, h2, 16 segments), 8 columns, a cornice, a teal dome (`Dome`) and a gold finial.
+- [ ] **Step 5: Verify.** Temporarily render all models in `World.tsx`, take a screenshot as in Task 4, and check that each one is recognisable, in proportion and inside its footprint. Revert the temporary render.
+- [ ] **Step 6: Commit:** "feat: building models and effects".
+
+### Task 6: Building interaction wrapper
+
+**Files:**
+- Create: `src/scene/anim.ts`, `src/scene/Building.tsx`, `src/scene/Label.tsx`
+- Test: `src/scene/anim.test.ts`
+
+**Interfaces:**
+- Consumes: `MODELS`, `Sparkles`, `DustRing` (Task 5); `store`, `isClick` (Task 3); `buildings` (Task 2).
+- Produces: `easeOutBounce(t)`, `easeOutBack(t)`, `dropPose(tSinceStart: number): { y: number; scale: number; landed: boolean }` (a 0.7 s drop from y=12, scale 0.3→1); `squash(tSinceClick: number): { sx: number; sy: number }` (decays to 1 within 0.6 s); `<Building def={BuildingDef} order={number} />`.
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+test('dropPose', () => {
+  expect(dropPose(-0.1)).toMatchObject({ scale: 0, landed: false });
+  expect(dropPose(0).y).toBeCloseTo(12);
+  expect(dropPose(0.7)).toMatchObject({ y: 0, scale: 1, landed: true });
+});
+test('squash settles', () => {
+  expect(squash(0.1).sy).toBeLessThan(1);
+  expect(squash(0.6)).toEqual({ sx: 1, sy: 1 });
+});
+test('easings hit the endpoints', () => {
+  for (const f of [easeOutBounce, easeOutBack]) { expect(f(0)).toBeCloseTo(0); expect(f(1)).toBeCloseTo(1); }
+});
+```
+
+- [ ] **Step 2:** Run `npm test`. Expected: FAIL.
+- [ ] **Step 3: Implement `anim.ts`, then `Building.tsx`.** Building start delay = `0.3 + order·0.12` s after `startedAt`, or 0 with reduced motion. On landing, fire `DustRing` and a little squash. The building is hidden until `started`. Hover sets `store.hovered` and the cursor to pointer. Click selects only when `isClick(e.delta)`, then fires the squash and `Sparkles`. Under the building, a gold pulsing `RingGeometry(footprint, footprint+0.25)` at y 0.06 shows while hovered or selected.
+- [ ] **Step 4: Implement `Label.tsx`.** Use drei `<Html center position={[0, height, 0]} zIndexRange={[20, 0]}>` with a `<button>` (name plus tag pill) that also selects the building, appears after landing and scales up on hover or select.
+- [ ] **Step 5:** Run `npm test` and take a screenshot with `?autostart=1` (added in Task 9; until then, set `started` in dev). Expected: PASS, with labels and buildings in place.
+- [ ] **Step 6: Commit:** "feat: building intro, hover and click animation".
+
+### Task 7: Camera rig and controls
+
+**Files:**
+- Create: `src/scene/CameraRig.tsx`
+- Modify: `src/scene/Scene.tsx`
+
+**Interfaces:**
+- Consumes: `framingDistance`, `focusPose`, `clampTarget`, `HOME_DIR` (Task 3); `store`.
+- Produces: `<CameraRig />` inside the Canvas.
+
+- [ ] **Step 1: Set the controls.** `MapControls` with `makeDefault`, `enableDamping`, `minDistance 12`, `maxDistance 60`, `minPolarAngle 0.5`, `maxPolarAngle 1.1`.
+- [ ] **Step 2: Build the intro and fly-to.** Before start, the camera parks at `HOME_DIR·70`. On `started`, fly to `HOME_DIR·framingDistance(aspect)`. On `selected`, fly to `focusPose(...)`. On deselect, stay put. Each frame, lerp target and position with `k = 1 − exp(−3.5·dt)` (k=1 with reduced motion) and stop within 0.05. The controls' `start` event cancels any flight. Apply `clampTarget` every frame and move the camera by the same correction.
+- [ ] **Step 3: Verify.** Take screenshots at 1440×900 and 390×844 with `?autostart=1&select=forge` (Task 9 adds the `select` param). Expected: desktop shows the forge left of centre with the panel on the right; mobile shows the forge above the sheet.
+- [ ] **Step 4: Commit:** "feat: camera rig".
+
+### Task 8: Villagers
+
+**Files:**
+- Create: `src/scene/Villagers.tsx`
+
+**Interfaces:**
+- Consumes: `routeBetween`, `destinations`, `doorPoint` (Task 2); `rng`.
+- Produces: `<Villagers count={6} />`.
+
+- [ ] **Step 1: Model the villagers.** Each villager is a capsule body (`CapsuleGeometry(0.18, 0.3, 4, 8)`) with a seeded shirt colour, a sphere head (skin tones), and an optional hat (a cone, or a flat cylinder brim) — all original.
+- [ ] **Step 2: Write the behaviour.** A villager walks the `routeBetween` polyline at 1.3 u/s, bobs (`|sin(10t)|·0.08`) and eases toward its heading (`atan2(dx, dz)`). At each door it pauses 1–3 s, then picks a new random destination. Villagers appear after `started`. With reduced motion, they stand at their doors.
+- [ ] **Step 3: Verify.** Take a screenshot with `--virtual-time-budget=10000`. Expected: villagers on the paths and plaza, never inside buildings.
+- [ ] **Step 4: Commit:** "feat: villagers".
+
+### Task 9: Splash and HUD
+
+**Files:**
+- Create: `src/ui/Splash.tsx`, `src/ui/Hud.tsx` (player card, resources, dock, Quick View/Resume buttons, hint toast), `src/ui/useCountUp.ts`
+- Modify: `src/App.tsx`, `src/styles.css`
+
+**Interfaces:**
+- Consumes: `data`, `initials`, `firstName`; `buildings`; `store`.
+- Produces: URL params, read once on load: `?autostart=1` (skip the splash) and `?select=<id>` (preselect a building), used for screenshots and deep links. Also `useCountUp(target: number, run: boolean, ms = 1500): number`.
+
+- [ ] **Step 1: Build the splash.** Title `${firstName}'s Dev Village`, `personal.roleFraming`, an "Enter village" button (`store.set({ started: true, startedAt: now })`) and a "Quick View" text button. It sits over the live island with a soft vignette.
+- [ ] **Step 2: Build the HUD.** Top-left player card: a shield with `initials`, `personal.name`, `personal.title`. Top-right: 4 resource bars (Points `112,775`, Badges, Trails, Superbadges, all from `data.trailhead`) using `useCountUp`; clicking any of them selects `lookout`. Bottom-center dock: one round button per building with a lucide icon (`Castle`, `Briefcase`, `Home`, `Mail`, `Cloud`, `Binoculars`, `Trophy`, `Hammer`, `BookOpen`), `aria-label` = name and a tooltip. Bottom-left: Quick View and Resume (`personal.links.resumeFile`, new tab). Hint toast: "Drag to explore · Scroll to zoom · Tap a building", shown for 6 s. Every HUD layer has z-index ≥ 50.
+- [ ] **Step 3: Verify.** Run `npm run build`, then take splash and `?autostart=1` screenshots at both sizes. Expected: nothing overlaps; the dock scrolls sideways on mobile.
+- [ ] **Step 4: Commit:** "feat: splash and HUD".
+
+### Task 10: Building panels
+
+**Files:**
+- Create: `src/ui/Panel.tsx` (shell: right drawer at ≥900 px, bottom sheet at 55vh below that; wood header with icon, name and tag; close button; Esc closes), `src/ui/panels/{About,Experience,Project,Contact,Salesforce,Trailhead,Achievements,WebSkills,Education}.tsx`, `src/ui/panels/index.ts` (`PANELS: Record<BuildingKind, (p: { def: BuildingDef }) => JSX.Element>`), `src/ui/Chips.tsx`
+- Test: `src/ui/panels/panels.test.tsx`
+
+**Interfaces:**
+- Consumes: `data`, `formatRange`, `buildingById`, `store`.
+- Produces: `<Panel />`, which renders `PANELS[def.kind]` for `store.selected`.
+
+- [ ] **Step 1: Write the failing tests**
+
+```tsx
+test('project panel omits missing fields', () => {
+  const i = data.projects.findIndex(p => !p.liveDemo);   // Uber Clone
+  const { container, queryByText } = render(<ProjectPanel def={buildingById(`project-${i}`)!} />);
+  expect(queryByText(/live demo/i)).toBeNull();
+  expect(queryByText(/features/i)).toBeNull();
+  expect(container.textContent).not.toMatch(/undefined|null/);
+});
+test('experience shows Present for an open role', () => {
+  render(<ExperiencePanel def={buildingById('guild')!} />);
+  expect(screen.getByText('Jul 2026 – Present')).toBeTruthy();
+});
+test('contact never shows the phone number', () => {
+  const { container } = render(<ContactPanel def={buildingById('post')!} />);
+  expect(container.textContent).not.toContain('7033451256');
+  expect(container.textContent).toContain(data.personal.email);
+});
+test('trailhead hides empty certifications', () => {
+  render(<TrailheadPanel def={buildingById('lookout')!} />);
+  expect(screen.queryByText(/certification/i)).toBeNull();
+  expect(screen.getByText('112,775')).toBeTruthy();
+});
+```
+
+- [ ] **Step 2:** Run `npm test`. Expected: FAIL.
+- [ ] **Step 3: Implement the panels** per the Design table. The About panel's buttons "See projects" (→ `project-0`) and "Get in touch" (→ `post`) make it a hub. The Project panel has prev/next between huts. The panel slides in (transform plus opacity, 220 ms, ease-out; instant with reduced motion), and focus moves to its heading on open.
+- [ ] **Step 4:** Run `npm test`. Expected: PASS. Then take a screenshot with `?autostart=1&select=project-0`.
+- [ ] **Step 5: Commit:** "feat: building panels".
+
+### Task 11: Quick View, WebGL fallback and accessibility
+
+**Files:**
+- Create: `src/ui/QuickView.tsx`, `src/webgl.ts`
+- Modify: `src/App.tsx`
+- Test: `src/App.test.tsx`
+
+**Interfaces:**
+- Consumes: the panel bodies from Task 10, reused section by section so content isn't duplicated.
+- Produces: `hasWebGL(): boolean`; `<QuickView onClose?: () => void />` (full-screen, scrollable, with a section nav; when `onClose` is absent it is the whole page).
+
+- [ ] **Step 1: Write the failing test**
+
+```tsx
+test('falls back to Quick View without WebGL', () => {
+  render(<App />);                 // jsdom has no WebGL
+  for (const h of ['About', 'Experience', 'Projects', 'Skills', 'Trailhead', 'Education', 'Achievements', 'Contact'])
+    expect(screen.getByRole('heading', { name: h })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /enter village/i })).toBeNull();
+});
+```
+
+- [ ] **Step 2:** Run `npm test`. Expected: FAIL.
+- [ ] **Step 3: Implement.** `hasWebGL` tries `canvas.getContext('webgl2')` inside try/catch. `App` lazy-loads `Scene` with `React.lazy` so the 3D bundle never loads in the fallback. Esc closes Quick View and panels. The dock and labels are real `<button>`s with visible focus rings.
+- [ ] **Step 4:** Run `npm test`. Expected: PASS.
+- [ ] **Step 5: Commit:** "feat: quick view, fallback, keyboard access".
+
+### Task 12: Performance, polish and README
+
+**Files:**
+- Modify: as needed
+- Create: `README.md`
+
+- [ ] **Step 1: Tune performance.** Use `frameloop="always"` but pause rendering when `document.hidden`. Share geometries for repeated parts. Keep draw calls under about 300 (check with `gl.info.render.calls` logged once in dev).
+- [ ] **Step 2: Check the build.** Run `npm run build`. Expected: no type errors; the main chunk is small and the three.js scene is a separate lazy chunk.
+- [ ] **Step 3: Take the final screenshots.** Desktop 1440×900 and mobile 390×844: splash, overview, one panel per building kind. Expected: no overlaps, readable labels, a coherent cartoon look.
+- [ ] **Step 4: Write the README.** Cover the run commands, the fact that content comes from `../portfolio_data.json`, the building → content table, and the deploy note: the build needs the parent folder, so deploy from a repo that holds both, or add a prebuild step that copies the JSON in.
+- [ ] **Step 5:** Run `npm test && npm run build`. Expected: all pass.
+- [ ] **Step 6: Commit:** "chore: polish, performance, README".
+
+## Open decisions (yours, before deploying — not needed to build)
+
+1. **Git and hosting home.** `3dportfolio/` sits outside the existing `portfolio/` repo, and it reads `../portfolio_data.json`. Does it become its own repo, or a folder inside `portfolio/` (and so read `client/src/data/portfolio_data.json`)?
+2. **Contact.** The plan uses mailto plus copy-email. The live site's Netlify + Resend contact form could be reused if you host this on Netlify.
