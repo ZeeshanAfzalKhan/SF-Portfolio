@@ -32,7 +32,7 @@ export function ProjectHut({ def }: { def: BuildingDef }) {
       <Many items={POSTS} color={C.woodDark}>
         <boxGeometry args={[0.12, 1.2, 0.12]} />
       </Many>
-      <SlabRoof w={2.1} h={0.95} d={1.86} inner={1.8} innerD={1.6} color={roof} wall={C.plaster} position={[0, 1.4, 0]} />
+      <SlabRoof w={1.98} h={0.92} d={1.72} inner={1.8} innerD={1.6} color={roof} wall={C.plaster} position={[0, 1.4, 0]} />
       <Box size={[0.3, 0.6, 0.3]} position={[-0.5, 2.1, -0.4]} color={C.stoneDark} />
 
       {/* Door, windows and a flower box */}
@@ -45,7 +45,7 @@ export function ProjectHut({ def }: { def: BuildingDef }) {
       </Many>
 
       {/* Signpost, its board striped in the roof colour */}
-      <group position={[0.62, 0, 1.15]} rotation={[0, -0.25, 0]}>
+      <group position={[0.5, 0, 1.0]} rotation={[0, -0.25, 0]}>
         <Cyl rt={0.04} rb={0.05} h={0.9} seg={6} position={[0, 0.45, 0]} color={C.woodDark} />
         <Box size={[0.48, 0.26, 0.05]} position={[0, 0.78, 0.04]} color={C.plank} />
         <Box size={[0.36, 0.06, 0.02]} position={[0, 0.78, 0.075]} color={roof} shadow={false} />

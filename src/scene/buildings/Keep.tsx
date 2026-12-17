@@ -4,11 +4,13 @@ import { Banner, Box, Cone, Cyl, Flag, Many, phaseOf, Windows, type Win, type Xf
 import { Smoke } from '../effects';
 
 const WALL_TOP = 2.8;
+// Corner towers sit just inside the wall corners so their roofs stay within the 3.6 footprint.
+const T = 1.9;
 const CORNERS: Array<[number, number]> = [
-  [2, 2],
-  [-2, 2],
-  [2, -2],
-  [-2, -2],
+  [T, T],
+  [-T, T],
+  [T, -T],
+  [-T, -T],
 ];
 
 // Merlons every 0.8 along each wall, clear of the corner towers.
@@ -65,10 +67,10 @@ export function Keep({ def }: { def: BuildingDef }) {
         <cylinderGeometry args={[0.6, 0.7, 3.4, 10]} />
       </Many>
       <Many items={TOWER_CAPS} color={C.stoneDark}>
-        <cylinderGeometry args={[0.8, 0.72, 0.3, 10]} />
+        <cylinderGeometry args={[0.78, 0.72, 0.3, 10]} />
       </Many>
       <Many items={TOWER_ROOFS} color={C.roofBlue}>
-        <coneGeometry args={[0.92, 1.5, 10]} />
+        <coneGeometry args={[0.88, 1.5, 10]} />
       </Many>
       <Many items={FINIALS} color={C.gold}>
         <sphereGeometry args={[0.1, 8, 6]} />
@@ -83,8 +85,8 @@ export function Keep({ def }: { def: BuildingDef }) {
       <Flag position={[0.04, 8.6, 0]} color={C.sfBlue} w={0.95} h={0.52} phase={phase} />
 
       {/* Pennants on the two front towers */}
-      {[-2, 2].map((x, i) => (
-        <group key={x} position={[x, 5.7, 2]}>
+      {[-T, T].map((x, i) => (
+        <group key={x} position={[x, 5.7, T]}>
           <Cyl rt={0.03} rb={0.03} h={0.75} seg={5} position={[0, 0.37, 0]} color={C.woodDark} shadow={false} />
           <Flag position={[0.03, 0.6, 0]} color={C.teal} w={0.5} h={0.26} speed={6} phase={phase + i * 1.7} />
         </group>

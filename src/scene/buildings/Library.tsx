@@ -35,7 +35,7 @@ export function Library(_: { def: BuildingDef }) {
       </Many>
 
       {/* Cornice, drum, dome and finial */}
-      <Cyl rt={1.76} rb={1.7} h={0.26} seg={16} position={[0, TOP + 0.13, 0]} color={C.marble} />
+      <Cyl rt={1.7} rb={1.64} h={0.26} seg={16} position={[0, TOP + 0.13, 0]} color={C.marble} />
       <Cyl rt={1.28} rb={1.3} h={0.26} seg={16} position={[0, TOP + 0.26 + 0.13, 0]} color={C.stone} />
       <Dome r={1.25} position={[0, TOP + 0.52, 0]} color={C.roofTeal} />
       <Cyl rt={0.18} rb={0.22} h={0.22} seg={8} position={[0, TOP + 0.52 + 1.25 + 0.06, 0]} color={C.marble} />
@@ -47,7 +47,7 @@ export function Library(_: { def: BuildingDef }) {
       <Cyl rt={0.3} rb={0.3} h={0.1} seg={12} position={[0, FLOOR + 1.0, 1.42]} rotation={[Math.PI / 2, 0, 0]} color={C.woodDark} />
       <Box size={[0.04, 1.0, 0.03]} position={[0, FLOOR + 0.5, 1.48]} color={C.wood} shadow={false} />
       <Windows items={WINDOWS} />
-      <group position={[0, TOP + 0.14, 1.77]}>
+      <group position={[0, TOP + 0.14, 1.71]}>
         <Box size={[0.26, 0.18, 0.03]} position={[-0.12, 0, 0]} rotation={[0, 0.35, 0]} color={C.white} shadow={false} />
         <Box size={[0.26, 0.18, 0.03]} position={[0.12, 0, 0]} rotation={[0, -0.35, 0]} color={C.white} shadow={false} />
         <Box size={[0.04, 0.24, 0.02]} position={[0, -0.04, 0.03]} color={C.roofRed} shadow={false} />

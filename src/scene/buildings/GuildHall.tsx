@@ -50,7 +50,8 @@ const NOTES: Xf[] = [
 export function GuildHall(_: { def: BuildingDef }) {
   return (
     <group>
-      <Box size={[4.4, 0.4, 2.8]} position={[0, 0.2, 0]} color={C.stoneDark} />
+      {/* 4.38 × 2.78 rather than 4.4 × 2.8 so the corners stay inside the 2.6 footprint */}
+      <Box size={[4.38, 0.4, 2.78]} position={[0, 0.2, 0]} color={C.stoneDark} />
       <Box size={[4, 1.8, 2.4]} position={[0, WALL_Y, HZ]} color={C.plaster} />
       <Many items={POSTS} color={C.woodDark}>
         <boxGeometry args={[0.16, 1.8, 0.16]} />
@@ -58,7 +59,7 @@ export function GuildHall(_: { def: BuildingDef }) {
       <Many items={BEAMS} color={C.woodDark}>
         <boxGeometry />
       </Many>
-      <SlabRoof w={2.9} h={1.25} d={4.3} inner={2.4} innerD={4} color={C.roofNavy} wall={C.plaster} position={[0, 2.2, HZ + 0.05]} rotation={[0, Math.PI / 2, 0]} />
+      <SlabRoof w={2.62} h={1.2} d={4.16} inner={2.4} innerD={4} color={C.roofNavy} wall={C.plaster} position={[0, 2.2, HZ + 0.08]} rotation={[0, Math.PI / 2, 0]} />
 
       {/* Porch */}
       <Many items={PILLARS} color={C.wood}>
@@ -78,7 +79,7 @@ export function GuildHall(_: { def: BuildingDef }) {
       <Box size={[0.52, 0.12, 0.52]} position={[1.3, 3.6, HZ - 0.6]} color={C.stone} />
 
       {/* Job board by the porch */}
-      <group position={[-1.85, 0, 1.6]} rotation={[0, 0.35, 0]}>
+      <group position={[-1.55, 0, 1.45]} rotation={[0, 0.35, 0]}>
         <Many items={BOARD_POSTS} color={C.woodDark}>
           <boxGeometry args={[0.08, 0.9, 0.08]} />
         </Many>

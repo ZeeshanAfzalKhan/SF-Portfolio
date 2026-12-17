@@ -77,7 +77,7 @@ export function TrailheadLookout({ def }: { def: BuildingDef }) {
       <Many items={RAILS} color={C.woodDark}>
         <boxGeometry args={[1, 0.07, 0.07]} />
       </Many>
-      <Cone r={1.5} h={1.0} seg={4} position={[0, DECK + 1.28 + 0.5, 0]} rotation={[0, Math.PI / 4, 0]} color={ROOF} />
+      <Cone r={1.46} h={1.0} seg={4} position={[0, DECK + 1.28 + 0.5, 0]} rotation={[0, Math.PI / 4, 0]} color={ROOF} />
       <Cyl rt={0.035} rb={0.035} h={0.75} seg={5} position={[0, DECK + 2.55, 0]} color={C.woodDark} />
       <Flag position={[0.03, DECK + 2.72, 0]} color={GREEN} w={0.58} h={0.32} phase={phaseOf(def.id)} />
 
@@ -96,7 +96,7 @@ export function TrailheadLookout({ def }: { def: BuildingDef }) {
       </Many>
 
       {/* Trail signpost */}
-      <group position={[-1.0, 0, 0.85]}>
+      <group position={[-0.85, 0, 0.72]}>
         <Cyl rt={0.04} rb={0.05} h={1.0} seg={6} position={[0, 0.5, 0]} color={C.woodDark} />
         <Box size={[0.5, 0.13, 0.04]} position={[0.16, 0.82, 0]} rotation={[0, 0.3, 0]} color={C.plank} />
         <Box size={[0.45, 0.13, 0.04]} position={[-0.12, 0.6, 0.03]} rotation={[0, -0.5, 0]} color={GREEN} />
