@@ -10,25 +10,31 @@
 
 **Spec:** None written. The user skipped the design step and asked straight for a plan, so the **Design** section below stands in for the spec. Content source: `Portfolio/portfolio_data.json`.
 
-## Status — paused after Task 3 (2026-12-16)
+## Status — paused after Task 5 (2026-12-17)
 
 **Done and reviewed** on branch `feat/3d-village` in the `3dportfolio` git repo:
 
-| Task | Commit | Review |
+| Task | Commits | Review |
 |---|---|---|
 | 1. Scaffold, test harness, data helpers | `034461e` | clean |
 | 2. Village layout, path network, scatter | `8e3a449` | clean (minor notes below) |
 | 3. Store and camera math | `2f0fa07` | clean (minor notes below) |
+| 4. Island environment | `427e863`, `78bb6d7` | clean after 1 fix round (shared clearance helpers) |
+| 5. Building models and effects | `b0f724a`, `8da2c32` | clean after 1 fix round (models kept inside footprints) |
 
-`npm test` gives 17/17 passing, and `npx tsc --noEmit` is clean.
+`npm test` gives 25/25 passing (6 files), and `npx tsc --noEmit` is clean. The working tree is clean and there is no stash left.
 
-**Task 4 was started, then stopped at your request.** Its unfinished, **unreviewed** files are saved in a git stash: `WIP Task 4 (island environment) - stopped mid-task, unreviewed`. The agent's last note says the low-angle view looked good but one grass patch hung off the coast on the right. To resume Task 4, either:
-- start fresh from the task text below (the cleanest option), or
-- run `git stash pop` and finish and review those files.
+**What you'd see now:** `npm run dev` then `/?autostart=1` shows the island: water, sand, foam, trees, rocks, flowers, windmill, dock and boat, and drifting clouds. **The buildings are not shown yet.** All nine models exist in `src/scene/buildings/`, but nothing places them until Task 6 adds the `<Building>` wrapper. Task 5's check screenshot, with the buildings temporarily placed, is `.superpowers/sdd/2026-12-16-3d-village-portfolio/shots/t5-fix-desktop.png`.
 
-Drop the stash with `git stash drop` if you don't want it.
+**To resume:** continue with **Task 6** using subagent-driven development, starting from `HEAD` (`8da2c32`). The ledger, task briefs, constraints, reviewer files and screenshots live in `.superpowers/sdd/2026-12-16-3d-village-portfolio/`. That folder is git-ignored, so it exists only on this machine.
 
-**To resume:** continue with Task 4 using subagent-driven development, starting from the current `HEAD` (`2f0fa07`). The ledger, task briefs, constraints and reviewer files live in `.superpowers/sdd/2026-12-16-3d-village-portfolio/`. That folder is git-ignored, so it exists only on this machine.
+**Shared modules added in Tasks 4–5** (later tasks should use these, not copies):
+- `src/layout.ts`: `coast`, `polar`, `PATH_HALF_W`, `onLawn`, `onOpenLawn`, `WINDMILL`, `DOCK_ANGLE`.
+- `src/paths.ts`: exports `distToSegment`.
+- `src/urlParams.ts`: `applyUrlParams` (A3).
+- `src/scene/parts.tsx`: adds `Many` (instanced repeats), `Windows`, `SlabRoof`, `Banner` and `phaseOf(id)` for deterministic phases. `Flag` and `Bob` take a `phase` prop.
+- `src/scene/effects.tsx`: `Smoke`, `Embers`, `Sparkles`, `DustRing`.
+- `src/scene/buildings/index.ts`: `MODELS`.
 
 **Amendments made while running (these override the task text below):**
 - **A1:** `rng` lives in `src/rng.ts` and `src/scene/materials.ts` re-exports it. Pure modules import from `src/rng.ts`.
@@ -39,12 +45,21 @@ Drop the stash with `git stash drop` if you don't want it.
 - **A6:** The tsconfig `lib` is ES2020, so use `arr[arr.length - 1]` rather than `.at(-1)` in tests.
 - **A7:** `framingDistance(aspect) = min(40 · max((16/9)/aspect, 1)^0.75, 60)`, so every portrait screen gets 60. A phone won't fit the whole 38-unit island in its first view. Task 12's mobile screenshot decides whether to retune this.
 - **A8:** Commit messages carry no `Co-Authored-By` trailer (your standing rule).
+- **A9:** The Guild Hall base is 4.38×2.78, not 4.4×2.8. At the exact size its corners reach 2.608, past its 2.6 footprint, and the footprint wins because it drives the hover ring and the door positions.
+- **A10:** Every building model fits inside its `footprint` in plan view and stays below its label `height`. The Guild Hall (2.594/2.6) and huts (1.397/1.4) have almost no margin, so re-measure after any change to them.
 
 **Minor review notes, not yet fixed** (fold into Task 12 or ignore):
 - The `scatter` test doesn't assert the 1.1 clearance from paths or the `minGap` spacing.
 - `paths.ts` has a range guard that can never fire (around line 52).
 - The `focusPose` test checks only the sign of the panel offset, not its size. The code's maths were hand-checked as correct (2.50 world units at 1440×900, 2.95 at 390×844).
 - `rightOf()` returns a zero vector for a straight-down camera, which can't happen with the current polar limits.
+- `scatter()` in `paths.ts` keeps its own clearance logic, separate from `layout.onOpenLawn`.
+- No test pins the 70 trees, 120 flowers and 200 grass tufts for 1, 3 or 6 projects. Filtering can leave slightly fewer flowers and tufts.
+- `Clouds.tsx` creates about 30 separate sphere geometries where one shared geometry would do.
+- The boat, grass patches and the shared tinted material are never disposed. That only matters if the Scene can remount; Task 11's Quick View toggle should not unmount it.
+- `Flag` recomputes normals every frame, which allocates a few small objects per flag (trivial).
+- `hashSeed`/`phaseOf` would sit more naturally in `src/rng.ts`. `Flag` and `Banner` have `rotation` props nothing uses.
+- Ambient motion (water, clouds, windmill, boat, smoke) keeps running under reduced motion. The constraint only covers the intro, the camera and the villagers.
 
 ## Global Constraints
 
@@ -87,7 +102,7 @@ Each label tag is computed from the data, never invented: "2 roles", "16 skills"
 
 **HUD.** Splash ("Zeeshan's Dev Village", roleFraming, Enter / Quick View). Top-left: player card (initials shield, name, title). Top-right: Trailhead resource bars that count up (points, badges, trails, superbadges) and open the Lookout. Bottom-left: Quick View and Resume. Bottom-center: building dock. A first-visit hint toast shows for 6 s.
 
-## Already on disk (as of the pause after Task 3)
+## Already on disk (as of the pause after Task 5)
 
 Config and assets: `package.json` (with vitest, jsdom and @testing-library/react), `vitest.config.ts`, `vite.config.ts` (allows serving `..`), `tsconfig.json`, `index.html`, `.gitignore`, `.gitattributes`, `public/favicon.svg`, `public/Zeeshan_Afzal_Khan_Resume.pdf`, and `node_modules` (installed).
 
@@ -98,9 +113,11 @@ Source and tests:
 - `src/paths.ts` + `src/paths.test.ts`
 - `src/store.ts`
 - `src/camera.ts` + `src/camera.test.ts`
-- `src/scene/materials.ts`, `src/scene/parts.tsx`: written before Task 1 and not yet reviewed; Task 4 checks them.
+- `src/layout.ts` + `src/layout.test.ts`, `src/urlParams.ts` + `src/urlParams.test.ts`
+- `src/main.tsx`, `src/App.tsx` (renders `<Scene/>` only), `src/styles.css`
+- `src/scene/`: `materials.ts`, `parts.tsx`, `effects.tsx`, `Scene.tsx`, `World.tsx`, `Island.tsx`, `Water.tsx`, `Nature.tsx`, `Decor.tsx`, `Clouds.tsx`, and `buildings/` (9 models + `index.ts`). All reviewed.
 
-There is no `main.tsx` or `App.tsx` yet, so `npm run dev` doesn't render anything until Task 4.
+`npm run dev` renders the island only; buildings appear once Task 6 places them.
 
 ## Review Focus
 
@@ -244,7 +261,7 @@ test('clampTarget keeps the view over the island', () => {
 - [x] **Step 4:** Run `npm test`. Expected: PASS.
 - [x] **Step 5: Commit:** "feat: store and camera math".
 
-### Task 4: Island environment
+### Task 4: Island environment — DONE (`427e863`, `78bb6d7`)
 
 **Files:**
 - Verify: `src/scene/materials.ts` (`C` palette, `toon()`, `toonUnique()`, `rng()`, `coast(angle)`), `src/scene/parts.tsx` (`Box`, `Cyl`, `Cone`, `Ball`, `Dome`, `Roof`, `Flag`, `Spin`, `Bob`)
@@ -254,18 +271,18 @@ test('clampTarget keeps the view over the island', () => {
 - Consumes: `pathSegments`, `scatter` (Task 2); `coast`, `toon`, `C` (materials); `HOME_DIR`, `framingDistance` (Task 3) for the initial camera position.
 - Produces: `<Scene />`, which takes no props and reads the store. `World.tsx` is where later tasks add `<Buildings/>`, `<Villagers/>` and `<CameraRig/>`. Also produces `applyUrlParams(search: string): void` (A3), which unit-tests before anything is rendered.
 
-- [ ] **Step 1: Build the terrain.** The grass and dirt layer is `CylinderGeometry(17, 15.5, 1.2, 64)` with materials `[dirt, grass, dirt]` and its top at y=0. Below it, the underside is `CylinderGeometry(15.5, 11, 3, 64)` in rock colour. The sand rim is `CylinderGeometry(18.2, 18.6, 0.6, 64)` with its top at y=-0.45. All three have their vertex x/z scaled by `coast(atan2(z, x))`. The foam is a `RingGeometry(18.4, 19.2, 64)` with the same coast noise and pulsing opacity.
-- [ ] **Step 2: Build the water.** `PlaneGeometry(140, 140, 70, 70)` at y=-0.6 with `MeshStandardMaterial({ color:'#3fb7e8', flatShading:true, roughness:0.3, transparent:true, opacity:0.92 })`. Each frame, displace local z by `sin(x·0.35+t)·0.12 + cos(y·0.3+1.3t)·0.1`. Flat shading derives normals in the shader, so don't call `computeVertexNormals`.
-- [ ] **Step 3: Lay out the plaza and paths.** The plaza is a `RingGeometry(PLAZA_INNER, PLAZA_OUTER, 48)` at y=0.02 in `C.plaza`. Each path is a box `[1.3, 0.06, L]` at y=0.04 in `C.path`, one per `pathSegments()` entry.
-- [ ] **Step 4: Add nature.** Use drei `<Instances>`: 70 trees from `scatter(70, 7, 1.1)` (cylinder trunk + 2 stacked cones, random scale 0.8–1.3), 25 rocks (dodecahedrons, some placed on the sand rim and in the water), 120 flowers and 200 grass tufts (tiny cones).
-- [ ] **Step 5: Add the sky and lights.** Background and `Fog('#9fdcff', 45, 110)`; `hemisphereLight('#ffffff', C.grass, 1)`; `directionalLight` at (18, 30, 10), intensity ≈2.6, `castShadow`, mapSize 2048, shadow camera ±24, near 1, far 80. Add 6 cloud clusters of 4–6 spheres each at y 14–18, drifting +x and wrapping at ±40, with `castShadow`.
-- [ ] **Step 6: Set up the canvas.** `<Canvas shadows flat dpr={[1, 1.75]} camera={{ fov: 35, position: [22, 24, 22] }}>` plus drei `MapControls` (a placeholder; Task 7 owns the final settings).
-- [ ] **Step 7: Verify.** Run `npm run build && npx vite preview --port 4173`, then:
+- [x] **Step 1: Build the terrain.** The grass and dirt layer is `CylinderGeometry(17, 15.5, 1.2, 64)` with materials `[dirt, grass, dirt]` and its top at y=0. Below it, the underside is `CylinderGeometry(15.5, 11, 3, 64)` in rock colour. The sand rim is `CylinderGeometry(18.2, 18.6, 0.6, 64)` with its top at y=-0.45. All three have their vertex x/z scaled by `coast(atan2(z, x))`. The foam is a `RingGeometry(18.4, 19.2, 64)` with the same coast noise and pulsing opacity.
+- [x] **Step 2: Build the water.** `PlaneGeometry(140, 140, 70, 70)` at y=-0.6 with `MeshStandardMaterial({ color:'#3fb7e8', flatShading:true, roughness:0.3, transparent:true, opacity:0.92 })`. Each frame, displace local z by `sin(x·0.35+t)·0.12 + cos(y·0.3+1.3t)·0.1`. Flat shading derives normals in the shader, so don't call `computeVertexNormals`.
+- [x] **Step 3: Lay out the plaza and paths.** The plaza is a `RingGeometry(PLAZA_INNER, PLAZA_OUTER, 48)` at y=0.02 in `C.plaza`. Each path is a box `[1.3, 0.06, L]` at y=0.04 in `C.path`, one per `pathSegments()` entry.
+- [x] **Step 4: Add nature.** Use drei `<Instances>`: 70 trees from `scatter(70, 7, 1.1)` (cylinder trunk + 2 stacked cones, random scale 0.8–1.3), 25 rocks (dodecahedrons, some placed on the sand rim and in the water), 120 flowers and 200 grass tufts (tiny cones).
+- [x] **Step 5: Add the sky and lights.** Background and `Fog('#9fdcff', 45, 110)`; `hemisphereLight('#ffffff', C.grass, 1)`; `directionalLight` at (18, 30, 10), intensity ≈2.6, `castShadow`, mapSize 2048, shadow camera ±24, near 1, far 80. Add 6 cloud clusters of 4–6 spheres each at y 14–18, drifting +x and wrapping at ±40, with `castShadow`.
+- [x] **Step 6: Set up the canvas.** `<Canvas shadows flat dpr={[1, 1.75]} camera={{ fov: 35, position: [22, 24, 22] }}>` plus drei `MapControls` (a placeholder; Task 7 owns the final settings).
+- [x] **Step 7: Verify.** Run `npm run build && npx vite preview --port 4173`, then:
   `"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=1440,900 --virtual-time-budget=6000 --screenshot="$SCRATCH/island.png" http://localhost:4173/`
   Expected: an island with a wobbly coast, sand rim, waves fading into fog, trees clear of the paths and plaza, visible shadows. Read the PNG and fix anything that looks wrong.
-- [ ] **Step 8: Commit:** "feat: island environment".
+- [x] **Step 8: Commit:** "feat: island environment".
 
-### Task 5: Building models
+### Task 5: Building models — DONE (`b0f724a`, `8da2c32`)
 
 **Files:**
 - Create: `src/scene/effects.tsx` (`Smoke`, `Embers`, `Sparkles`, `DustRing`), and `src/scene/buildings/{Keep,GuildHall,ProjectHut,MessengerPost,SalesforceSpire,TrailheadLookout,TrophyMonument,WebForge,Library}.tsx`, plus `src/scene/buildings/index.ts` exporting `MODELS: Record<BuildingKind, (p: { def: BuildingDef }) => JSX.Element>`
@@ -276,12 +293,12 @@ test('clampTarget keeps the view over the island', () => {
 
 Every model sits on y=0, faces local +Z, fits within its `footprint` and stays below its `height`.
 
-- [ ] **Step 1: Model the Keep.** Stone plinth 5×0.6×5; walls 4×2.2×4 with crenellations every 0.8; 4 corner towers (cyl r0.6–0.7, h3.4, blue cone roofs); a central tower (cyl r1.1–1.25, h3, 10 segments) with a red cone roof and a pole and flag (`C.sfBlue`) at y≈8.4; a door, glowing windows (`C.glow` emissive), and a smoke puff off a side tower.
-- [ ] **Step 2: Model the Guild Hall and Project Huts.** Guild Hall: a timber hall 4×1.8×2.4 on a 4.4×0.4×2.8 base, a navy gable roof turned 90°, 4 porch pillars and two hanging banners (`sfBlue`, `teal`). Hut: plaster walls 1.8×1.2×1.6, a gable roof coloured by `projectIndex` from `[roofRed, roofBlue, '#8a5cc7', '#e9a93b', roofTeal]`, a door, a glowing window and a little signpost.
-- [ ] **Step 3: Model the Messenger Post and Salesforce Spire.** Post: a small booth, a blue mailbox on a post with a red flag, and a paper plane (a flattened 3-sided cone) circling at r2, y2.5, facing its direction of travel. Spire: an octagonal base, a white tower (r0.9–1.1, h4.5) with `sfBlue` bands, a balcony, a blue cone roof, a spinning teal emissive crystal on the tip and a bobbing cloud above it.
-- [ ] **Step 4: Model the Lookout, Monument, Forge and Library.** Lookout: 4 wooden legs h3, braces, a platform at y3.1 with a railing, a 4-sided cone roof, a green flag (`#2e844a`) and a ladder. Monument: 3 stepped plinths, a marble pillar and a gold trophy (LatheGeometry profile plus 2 torus handles) turning slowly, with 3 orbiting gold stars. Forge: a plaster and timber workshop, a red gable roof, a stone chimney with `Smoke` and `Embers`, a glowing orange window, an anvil and barrels. Library: a round body (r1.4, h2, 16 segments), 8 columns, a cornice, a teal dome (`Dome`) and a gold finial.
-- [ ] **Step 5: Verify.** Temporarily render all models in `World.tsx`, take a screenshot as in Task 4, and check that each one is recognisable, in proportion and inside its footprint. Revert the temporary render.
-- [ ] **Step 6: Commit:** "feat: building models and effects".
+- [x] **Step 1: Model the Keep.** Stone plinth 5×0.6×5; walls 4×2.2×4 with crenellations every 0.8; 4 corner towers (cyl r0.6–0.7, h3.4, blue cone roofs); a central tower (cyl r1.1–1.25, h3, 10 segments) with a red cone roof and a pole and flag (`C.sfBlue`) at y≈8.4; a door, glowing windows (`C.glow` emissive), and a smoke puff off a side tower.
+- [x] **Step 2: Model the Guild Hall and Project Huts.** Guild Hall: a timber hall 4×1.8×2.4 on a 4.4×0.4×2.8 base, a navy gable roof turned 90°, 4 porch pillars and two hanging banners (`sfBlue`, `teal`). Hut: plaster walls 1.8×1.2×1.6, a gable roof coloured by `projectIndex` from `[roofRed, roofBlue, '#8a5cc7', '#e9a93b', roofTeal]`, a door, a glowing window and a little signpost.
+- [x] **Step 3: Model the Messenger Post and Salesforce Spire.** Post: a small booth, a blue mailbox on a post with a red flag, and a paper plane (a flattened 3-sided cone) circling at r2, y2.5, facing its direction of travel. Spire: an octagonal base, a white tower (r0.9–1.1, h4.5) with `sfBlue` bands, a balcony, a blue cone roof, a spinning teal emissive crystal on the tip and a bobbing cloud above it.
+- [x] **Step 4: Model the Lookout, Monument, Forge and Library.** Lookout: 4 wooden legs h3, braces, a platform at y3.1 with a railing, a 4-sided cone roof, a green flag (`#2e844a`) and a ladder. Monument: 3 stepped plinths, a marble pillar and a gold trophy (LatheGeometry profile plus 2 torus handles) turning slowly, with 3 orbiting gold stars. Forge: a plaster and timber workshop, a red gable roof, a stone chimney with `Smoke` and `Embers`, a glowing orange window, an anvil and barrels. Library: a round body (r1.4, h2, 16 segments), 8 columns, a cornice, a teal dome (`Dome`) and a gold finial.
+- [x] **Step 5: Verify.** Temporarily render all models in `World.tsx`, take a screenshot as in Task 4, and check that each one is recognisable, in proportion and inside its footprint. Revert the temporary render.
+- [x] **Step 6: Commit:** "feat: building models and effects".
 
 ### Task 6: Building interaction wrapper
 
@@ -312,6 +329,10 @@ test('easings hit the endpoints', () => {
 
 - [ ] **Step 2:** Run `npm test`. Expected: FAIL.
 - [ ] **Step 3: Implement `anim.ts`, then `Building.tsx`.** Building start delay = `0.3 + order·0.12` s after `startedAt`, or 0 with reduced motion. On landing, fire `DustRing` and a little squash. The building is hidden until `started`. Hover sets `store.hovered` and the cursor to pointer. Click selects only when `isClick(e.delta)`, then fires the squash and `Sparkles`. Under the building, a gold pulsing `RingGeometry(footprint, footprint+0.25)` at y 0.06 shows while hovered or selected.
+  Notes carried over from the Task 5 review:
+  - Pass `Sparkles` a height-based origin, for example `position={[0, def.height * 0.5, 0]}`. The default `[0, 1, 0]` hides the burst inside the Keep's walls.
+  - Drive the `Sparkles`/`DustRing` `trigger` with an incrementing counter, never values that toggle back to an earlier number: a 1→0→1 change within 0.8 s doesn't restart the burst. Add a small unit test pinning the trigger rule (mount value doesn't fire, same value doesn't fire, new non-zero value fires).
+  - The Keep and Forge chimney smoke rises past their label heights, so give those labels a small upward offset or lower the smoke's rise.
 - [ ] **Step 4: Implement `Label.tsx`.** Use drei `<Html center position={[0, height, 0]} zIndexRange={[20, 0]}>` with a `<button>` (name plus tag pill) that also selects the building, appears after landing and scales up on hover or select.
 - [ ] **Step 5:** Run `npm test` and take a screenshot with `?autostart=1` (added in Task 4, A3). Expected: PASS, with labels and buildings in place.
 - [ ] **Step 6: Commit:** "feat: building intro, hover and click animation".
@@ -328,6 +349,7 @@ test('easings hit the endpoints', () => {
 
 - [ ] **Step 1: Set the controls.** `MapControls` with `makeDefault`, `enableDamping`, `minDistance 12`, `maxDistance 60`, `minPolarAngle 0.5`, `maxPolarAngle 1.1`.
 - [ ] **Step 2: Build the intro and fly-to.** Before start, the camera parks at `HOME_DIR·70`. On `started`, fly to `HOME_DIR·framingDistance(aspect)`. On `selected`, fly to `focusPose(...)`. On deselect, stay put. Each frame, lerp target and position with `k = 1 − exp(−3.5·dt)` (k=1 with reduced motion) and stop within 0.05. The controls' `start` event cancels any flight. Apply `clampTarget` every frame and move the camera by the same correction.
+  Note carried over from Task 4: at 1440×900 the current home view (distance about 43 from `framingDistance`) cuts off the near edge of the island, including the dock and boat. Decide the first view here, for example by aiming the home target slightly toward the camera or pulling back a little, and check it in the 1440×900 screenshot.
 - [ ] **Step 3: Verify.** Take screenshots at 1440×900 and 390×844 with `?autostart=1&select=forge` (param added in Task 4, A3). Expected: desktop shows the forge left of centre with the panel on the right; mobile shows the forge above the sheet.
 - [ ] **Step 4: Commit:** "feat: camera rig".
 
