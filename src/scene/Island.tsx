@@ -1,7 +1,8 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { C, coast, rng, toon, toonUnique } from './materials';
+import { C, rng, toon, toonUnique } from './materials';
+import { coast, onOpenLawn, PATH_HALF_W } from '../layout';
 import { pathSegments } from '../paths';
 import { ISLAND_RADIUS, PLAZA_INNER, PLAZA_OUTER } from '../village';
 
@@ -53,32 +54,6 @@ function Foam() {
     <mesh geometry={geo} position={[0, -0.36, 0]} renderOrder={1}>
       <meshBasicMaterial ref={mat} color={C.white} transparent opacity={0.8} depthWrite={false} />
     </mesh>
-  );
-}
-
-/** True if (x, z) lies at least `margin` inside the wobbly grass edge. */
-export function onLawn(x: number, z: number, margin = 0): boolean {
-  return Math.hypot(x, z) + margin < ISLAND_RADIUS * coast(Math.atan2(z, x));
-}
-
-const PATH_HALF_W = 0.65;
-const SEGMENTS = pathSegments();
-
-/** Distance from point p to a path strip's centre line. */
-export function distToPath(p: [number, number], s: { from: [number, number]; to: [number, number] }) {
-  const dx = s.to[0] - s.from[0];
-  const dz = s.to[1] - s.from[1];
-  const l2 = dx * dx + dz * dz || 1;
-  const t = THREE.MathUtils.clamp(((p[0] - s.from[0]) * dx + (p[1] - s.from[1]) * dz) / l2, 0, 1);
-  return Math.hypot(p[0] - (s.from[0] + t * dx), p[1] - (s.from[1] + t * dz));
-}
-
-/** True if a point is on open lawn: inside the coast and clear of the plaza ring and every path. */
-export function onOpenLawn(x: number, z: number, margin = 0): boolean {
-  return (
-    onLawn(x, z, margin) &&
-    Math.hypot(x, z) - margin > PLAZA_OUTER + 0.1 &&
-    SEGMENTS.every((s) => distToPath([x, z], s) > PATH_HALF_W + margin)
   );
 }
 
@@ -154,7 +129,7 @@ function Plaza() {
 function Paths() {
   const strips = useMemo(
     () =>
-      SEGMENTS.map(({ from, to }) => {
+      pathSegments().map(({ from, to }) => {
         const dx = to[0] - from[0];
         const dz = to[1] - from[1];
         return {
@@ -169,7 +144,7 @@ function Paths() {
     <group>
       {strips.map((s, i) => (
         <mesh key={i} position={s.position} rotation={[0, s.rotationY, 0]} material={toon(C.path)} receiveShadow>
-          <boxGeometry args={[1.3, 0.06, s.length]} />
+          <boxGeometry args={[PATH_HALF_W * 2, 0.06, s.length]} />
         </mesh>
       ))}
     </group>

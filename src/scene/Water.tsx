@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { coast } from './materials';
+import { coast } from '../layout';
 
 const DEEP = new THREE.Color('#3fb7e8');
 const SHALLOW = new THREE.Color('#72dde2');

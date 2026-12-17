@@ -34,7 +34,8 @@ export function routeBetween(a: BuildingDef, b: BuildingDef): Pt[] {
   return route;
 }
 
-function distToSegment(p: Pt, s: { from: Pt; to: Pt }) {
+/** Distance from point p to segment s (clamped to its ends). */
+export function distToSegment(p: Pt, s: { from: Pt; to: Pt }) {
   const [dx, dz] = [s.to[0] - s.from[0], s.to[1] - s.from[1]];
   const l2 = dx * dx + dz * dz || 1;
   const t = Math.max(0, Math.min(1, ((p[0] - s.from[0]) * dx + (p[1] - s.from[1]) * dz) / l2));

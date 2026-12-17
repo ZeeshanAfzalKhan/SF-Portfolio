@@ -2,13 +2,10 @@ import { useMemo } from 'react';
 import { Instance, Instances } from '@react-three/drei';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { C, coast, rng, toonUnique } from './materials';
-import { pathSegments, scatter } from '../paths';
-import { PLAZA_OUTER } from '../village';
-import { WINDMILL, DOCK_ANGLE } from './Decor';
-import { distToPath, onLawn, onOpenLawn } from './Island';
+import { C, rng, toonUnique } from './materials';
+import { scatter } from '../paths';
+import { coast, DOCK_ANGLE, onLawn, onOpenLawn, polar, WINDMILL } from '../layout';
 
-type Pt = [number, number];
 type V3 = [number, number, number];
 
 const TRUNK = '#7f5030';
@@ -23,13 +20,10 @@ const STATIC = { frustumCulled: false, frames: 2 } as const;
 // plain meshes use, so three.js doesn't swap shader programs between instanced and plain draws.
 const TINTED = toonUnique(C.white);
 
-/** Island-angle convention used by village.ts: x = r·sin(a), z = r·cos(a). */
-const polar = (r: number, deg: number): Pt => [r * Math.sin((deg * Math.PI) / 180), r * Math.cos((deg * Math.PI) / 180)];
 const angleDiff = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
 
 const TREE_COUNT = 70;
 const CANOPY_R = 0.72;
-const PATH_HALF_W = 0.65;
 
 const clearOfWindmill = (x: number, z: number, gap: number) => Math.hypot(x - WINDMILL[0], z - WINDMILL[1]) > gap;
 
@@ -40,7 +34,6 @@ const clearOfWindmill = (x: number, z: number, gap: number) => Math.hypot(x - WI
  */
 const trees = (() => {
   const rand = rng(77);
-  const segs = pathSegments();
   return scatter(120, 7, 1.1)
     .map(([x, z]) => ({
       x,
@@ -50,15 +43,7 @@ const trees = (() => {
       leaf: LEAVES[Math.floor(rand() * LEAVES.length)],
       top: LEAVES[Math.floor(rand() * LEAVES.length)],
     }))
-    .filter((t) => {
-      const canopy = CANOPY_R * t.s;
-      return (
-        onLawn(t.x, t.z, canopy + 0.2) &&
-        Math.hypot(t.x, t.z) - canopy > PLAZA_OUTER + 0.15 &&
-        segs.every((s) => distToPath([t.x, t.z], s) > PATH_HALF_W + canopy + 0.05) &&
-        clearOfWindmill(t.x, t.z, 2.1)
-      );
-    })
+    .filter((t) => onOpenLawn(t.x, t.z, CANOPY_R * t.s + 0.05) && clearOfWindmill(t.x, t.z, 2.1))
     .slice(0, TREE_COUNT);
 })();
 

@@ -3,13 +3,9 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Box, Cone, Cyl, type V3 } from './parts';
 import { C, toon } from './materials';
+import { DOCK_ANGLE, polar, WINDMILL } from '../layout';
 
 const deg = (d: number) => (d * Math.PI) / 180;
-/** Same angle convention as village.ts: x = r·sin(a), z = r·cos(a). */
-const polar = (r: number, a: number): [number, number] => [r * Math.sin(deg(a)), r * Math.cos(deg(a))];
-
-export const WINDMILL = polar(14.8, 350);
-export const DOCK_ANGLE = 35;
 const DOCK_START = 16.8;
 const DOCK_LEN = 6.4;
 
