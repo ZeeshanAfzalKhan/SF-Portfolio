@@ -1,44 +1,11 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Environment, Lightformer, MapControls } from '@react-three/drei';
-import * as THREE from 'three';
-import { contactShadowTexture } from './textures';
 import { Water } from './Water';
 import { Island } from './Island';
 import { Nature } from './Nature';
 import { Decor } from './Decor';
 import { Clouds } from './Clouds';
-import { buildings } from '../village';
 
 const SKY = '#9fdcff';
-
-/** A soft dark blob on the ground under every building, sized from its footprint. One draw call. */
-function GroundShadows() {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  const material = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: '#1c2a10', map: contactShadowTexture(), transparent: true, opacity: 0.42, depthWrite: false }),
-    [],
-  );
-  useLayoutEffect(() => {
-    const mesh = ref.current;
-    if (!mesh) return;
-    const o = new THREE.Object3D();
-    buildings.forEach((b, i) => {
-      o.position.set(b.x, 0.045, b.z);
-      o.rotation.set(-Math.PI / 2, 0, 0);
-      o.scale.setScalar(b.footprint * 2.5);
-      o.updateMatrix();
-      mesh.setMatrixAt(i, o.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.computeBoundingSphere();
-  }, []);
-  useLayoutEffect(() => () => material.dispose(), [material]);
-  return (
-    <instancedMesh ref={ref} args={[undefined, material, buildings.length]} renderOrder={1}>
-      <planeGeometry />
-    </instancedMesh>
-  );
-}
 
 /** Everything inside the Canvas: sky, lights, the island and its surroundings. */
 export function World() {
@@ -77,7 +44,6 @@ export function World() {
       <Island />
       <Nature />
       <Decor />
-      <GroundShadows />
       <Clouds />
       {/* Placeholder controls; the camera rig task owns the final settings. */}
       <MapControls makeDefault />

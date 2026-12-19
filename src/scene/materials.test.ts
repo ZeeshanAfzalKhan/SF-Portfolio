@@ -13,6 +13,7 @@ describe('painted style', () => {
     await import('./textures');
     await import('./materials');
     await import('./parts');
+    await import('./props');
     await import('./buildings');
     expect(create.mock.calls.filter(([tag]) => tag === 'canvas')).toHaveLength(0);
     expect(warn.mock.calls.filter(([msg]) => !String(msg).includes('Multiple instances of Three.js'))).toEqual([]);
