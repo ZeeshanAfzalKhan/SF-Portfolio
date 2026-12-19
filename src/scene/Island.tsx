@@ -2,8 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { C, rng, toon, toonUnique } from './materials';
-import { islandOutline, onOpenLawn, PATH_HALF_W, type Pt } from '../layout';
-import { pathSegments } from '../paths';
+import { islandOutline, onOpenLawn, type Pt } from '../layout';
 import { ISLAND_HALF, PLAZA_HALF_IN, PLAZA_HALF_OUT } from '../village';
 
 /**
@@ -111,7 +110,7 @@ function GrassPatches() {
         const lz = Math.sin(t) * rr;
         outline.push(new THREE.Vector2(x + lx * Math.cos(rot) - lz * Math.sin(rot), z + lx * Math.sin(rot) + lz * Math.cos(rot)));
       }
-      // Every edge (sampled densely) must stay on open lawn: off the coast, plaza and paths.
+      // Every edge (sampled densely) must stay on open lawn: off the coast, plaza and walking lanes.
       const clear = outline.every((p, k) => {
         const q = outline[(k + 1) % outline.length];
         for (let f = 0; f < 1; f += 0.2) {
@@ -163,43 +162,7 @@ function Plaza() {
   );
 }
 
-/**
- * A path strip as a thin slab: square at the door, cut along the courtyard edge it
- * leaves from, so it meets the square plaza flush even when it runs in at a slant.
- */
-function stripGeometry(from: Pt, to: Pt) {
-  const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
-  const [dx, dz] = [(to[0] - from[0]) / len, (to[1] - from[1]) / len];
-  const [sx, sz] = [-dz * PATH_HALF_W, dx * PATH_HALF_W];
-  // The courtyard edge the strip starts on: x = ±half or z = ±half.
-  const alongX = Math.abs(from[0]) >= Math.abs(from[1]);
-  const edge = Math.sign(alongX ? from[0] : from[1]) * PLAZA_HALF_OUT;
-  const onEdge = (px: number, pz: number): Pt => {
-    const t = alongX ? (edge - px) / dx : (edge - pz) / dz;
-    return [px + dx * t, pz + dz * t];
-  };
-  const outline: Pt[] = [
-    onEdge(from[0] + sx, from[1] + sz),
-    onEdge(from[0] - sx, from[1] - sz),
-    [to[0] - sx, to[1] - sz],
-    [to[0] + sx, to[1] + sz],
-  ];
-  const g = flat(new THREE.ExtrudeGeometry(toShape(outline), { depth: 0.06, bevelEnabled: false }));
-  return g.translate(0, 0.01, 0);
-}
-
-function Paths() {
-  const strips = useMemo(() => pathSegments().map(({ from, to }) => stripGeometry(from, to)), []);
-  return (
-    <group>
-      {strips.map((g, i) => (
-        <mesh key={i} geometry={g} material={toon(C.path)} receiveShadow />
-      ))}
-    </group>
-  );
-}
-
-/** The island itself: terrain, sand rim, foam, plaza and path strips. */
+/** The island itself: terrain, sand rim, foam and plaza. The walking lanes stay invisible grass. */
 export function Island() {
   return (
     <group>
@@ -207,7 +170,6 @@ export function Island() {
       <GrassPatches />
       <Foam />
       <Plaza />
-      <Paths />
     </group>
   );
 }
