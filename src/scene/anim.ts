@@ -34,8 +34,12 @@ export function dropPose(tSinceStart: number): Pose {
   return { y: DROP_HEIGHT * (1 - easeOutBounce(k)), scale: 0.3 + 0.7 * easeOutBack(k), landed: false };
 }
 
-/** The longest step the intro clock takes in one frame, so a long frame (a shader-compile stall) pauses the intro rather than skipping it. */
-export const INTRO_MAX_STEP = 1 / 30;
+/**
+ * The longest step the intro clock takes in one frame. A shader-compile stall
+ * (seconds long) only moves the intro a quarter second instead of skipping it,
+ * while a slow device (down to 4 fps) still plays it at real speed.
+ */
+export const INTRO_MAX_STEP = 0.25;
 
 /**
  * One frame of the intro clock: unset (null) until the village starts, 0 on the

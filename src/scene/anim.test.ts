@@ -58,7 +58,11 @@ describe('intro clock', () => {
   test('advances by the frame time, capped so a stall pauses the intro instead of skipping it', () => {
     expect(advanceIntro(0, true, 0.016)).toBeCloseTo(0.016);
     expect(advanceIntro(0.5, true, 5)).toBeCloseTo(0.5 + INTRO_MAX_STEP);
-    expect(INTRO_MAX_STEP).toBeCloseTo(1 / 30);
+    expect(INTRO_MAX_STEP).toBeCloseTo(0.25);
+  });
+
+  test('runs at real speed on a slow device (a 10 fps frame counts in full)', () => {
+    expect(advanceIntro(0.5, true, 0.1)).toBeCloseTo(0.6);
   });
 });
 
