@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { C, rng, toon, toonUnique } from './materials';
 import { islandOutline, onOpenLawn, type Pt } from '../layout';
-import { ISLAND_HALF, PLAZA_HALF_IN, PLAZA_HALF_OUT } from '../village';
+import { ISLAND_HALF } from '../village';
 
 /**
  * A THREE.Shape from [x, z] points. Shape space (u, v) is world (x, -z), so after
@@ -140,36 +140,13 @@ function GrassPatches() {
   );
 }
 
-/** Corners of a centred square of half-side `h`. */
-const square = (h: number): Pt[] => [[h, h], [-h, h], [-h, -h], [h, -h]];
-
-/** The square courtyard round the Keep, with low stone curbs on both edges. */
-function Plaza() {
-  const { paving, curbs } = useMemo(
-    () => ({
-      paving: ringGeometry(square(PLAZA_HALF_OUT), square(PLAZA_HALF_IN)),
-      curbs: [PLAZA_HALF_IN, PLAZA_HALF_OUT].map((h) => ringGeometry(square(h + 0.1), square(h - 0.1))),
-    }),
-    [],
-  );
-  return (
-    <group>
-      <mesh geometry={paving} position={[0, 0.02, 0]} material={toon(C.plaza)} receiveShadow />
-      {curbs.map((g, i) => (
-        <mesh key={i} geometry={g} position={[0, 0.03, 0]} material={toon(C.stoneDark)} receiveShadow />
-      ))}
-    </group>
-  );
-}
-
-/** The island itself: terrain, sand rim, foam and plaza. The walking lanes stay invisible grass. */
+/** The island itself: terrain, sand rim and foam. The courtyard and walking lanes stay invisible grass. */
 export function Island() {
   return (
     <group>
       <Terrain />
       <GrassPatches />
       <Foam />
-      <Plaza />
     </group>
   );
 }

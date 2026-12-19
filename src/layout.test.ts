@@ -24,11 +24,11 @@ describe('onOpenLawn', () => {
     expect(onOpenLawn(r, r)).toBe(false);              // the courtyard's corner
   });
 
-  test('rejects points on a path strip, and near one once the margin is added', () => {
+  test('rejects points on a walking lane (invisible), and near one once the margin is added', () => {
     const { from, to } = pathSegments()[0];
     const mid: [number, number] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
     expect(onOpenLawn(mid[0], mid[1])).toBe(false);
-    // 0.8 to the side of the centre line: just off the 0.65 half-width strip.
+    // 0.8 to the side of the centre line: just off the 0.65 half-width lane.
     const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
     const side: [number, number] = [-(to[1] - from[1]) / len, (to[0] - from[0]) / len];
     const near: [number, number] = [mid[0] + side[0] * 0.8, mid[1] + side[1] * 0.8];

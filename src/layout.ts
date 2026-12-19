@@ -5,8 +5,8 @@ import { CORNER_R, ISLAND_HALF, PLAZA_HALF_OUT } from './village';
 // grass ends, where the paths run, and where the edge landmarks stand. No three.js here.
 //
 // paths.ts imports the shape helpers from here and this module imports the path
-// strips from paths.ts, so nothing at the top level of this file may call into
-// paths.ts (the strips are read lazily, on the first onOpenLawn call).
+// lanes from paths.ts, so nothing at the top level of this file may call into
+// paths.ts (the lanes are read lazily, on the first onOpenLawn call).
 
 export type Pt = [number, number];
 
@@ -84,12 +84,12 @@ export const polar = (r: number, deg: number): Pt => [
   r * Math.cos((deg * Math.PI) / 180),
 ];
 
-/** Half the width of a path strip (the strips are 1.3 wide). */
+/** Half the width of an invisible walking lane (lanes are 1.3 wide). */
 export const PATH_HALF_W = 0.65;
 
 let segments: ReturnType<typeof pathSegments> | null = null;
 
-/** True if (x, z) is open lawn: `margin` inside the coast and clear of the plaza square and every path strip. */
+/** True if (x, z) is open lawn: `margin` inside the coast and clear of the plaza square and every walking lane (invisible). */
 export function onOpenLawn(x: number, z: number, margin = 0): boolean {
   segments ??= pathSegments();
   return (
