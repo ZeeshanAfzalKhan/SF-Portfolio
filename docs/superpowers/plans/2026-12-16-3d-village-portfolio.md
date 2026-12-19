@@ -10,7 +10,7 @@
 
 **Spec:** None written. The user skipped the design step and asked straight for a plan, so the **Design** section below stands in for the spec. Content source: `Portfolio/portfolio_data.json`.
 
-## Status — Tasks 1–5D done; Task 6 in progress (2026-12-19)
+## Status — Tasks 1–6A done; next is Task 7 (2026-12-19)
 
 **Done and reviewed** on branch `feat/3d-village` in the `3dportfolio` git repo:
 
@@ -25,6 +25,8 @@
 | 5B. Chunkier, painted building style | `fba67ba`, `878932b` | clean after 1 fix round (contact shadows travel with the buildings) |
 | 5C. Remove the dirt paths (your request) | `5ebd822` | clean |
 | 5D. Remove the courtyard path around the Keep (your request) | `f7eb35e` | clean |
+| 6. Building intro, hover, click and labels | `0c0859b`, `0c544b3`, `1d87a98` | clean after 1 fix round, plus a controller fix so the intro plays at real speed on slow devices |
+| 6A. One Project Workshop for all projects; Trophy Monument moved into view (your request) | `0277202`, `72b5731` | approved |
 
 **You approved the look on 2026-12-19:** square island, chunkier painted buildings, everything on open grass with no visible paths.
 
@@ -57,6 +59,8 @@
 - **A11:** Square base (Task 5A). The island becomes a 34×34 rounded-corner square (`ISLAND_HALF = 17`, `CORNER_R = 3.5`) with a gently wobbling edge, and the plaza becomes a square courtyard (`PLAZA_HALF_IN = 3.8`, `PLAZA_HALF_OUT = 5.2`). Every "radius 17" or "plaza ring" mention elsewhere in this plan now means these squares, and code uses `onIsland()` instead of radius checks. The Keep's rotation becomes 0.
 - **A12:** Richer style (Task 5B). Buildings and decor move from flat cel-shaded `MeshToonMaterial` to `MeshStandardMaterial` with deterministic, code-generated painted textures (stone, planks, shingles, plaster), bevelled edges, chunkier proportions, warmer light, contact shadows and a gentle glow. Textures generated in code are allowed; the "no external textures" rule still stands. The Canvas may drop `flat` for ACES tone mapping if the screenshots look better.
 - **A13:** New dependency `@react-three/postprocessing ^2.16.3`, used for bloom and vignette, which are turned off on touch devices and when performance drops.
+- **A16:** The intro runs on its own clock: the sum of frame times, each capped at 0.25 s, from the first frame after `started`. A loading freeze pauses the drop-in instead of skipping it, and slow devices still play it at real speed. **Task 9's Enter button only sets `started: true`**; nothing reads `startedAt` any more. Under reduced motion there is no drop, squash or sparkle burst (R14).
+- **A17:** All projects live in one **Project Workshop** (kind `workshop`, id `workshop`, tag "N projects", one pennant per project). There are no huts, and no `projectIndex` or `layoutProjects`. The Trophy Monument stands at r 9.5 / 80°, visible from the home view (`hiddenBehindKeep` helper in camera.ts).
 - **A14:** No visible paths (Tasks 5C and 5D, your request). The dirt strips and the courtyard paving and curbs are removed. The invisible walking lanes (`pathSegments`, `PATH_HALF_W`), the plaza clearance and the walk ring (`PLAZA_HALF_*`) stay, so trees keep those areas open and villagers (Task 8) walk across grass.
 - **A15:** Contact shadows are rendered by `GroundShadows({ items })` from `src/scene/props.tsx` for the buildings actually mounted, never from World.tsx. Task 6's building layer renders it.
 - **A10:** Every building model fits inside its `footprint` in plan view and stays below its label `height`. The Guild Hall (2.594/2.6) and huts (1.397/1.4) have almost no margin, so re-measure after any change to them.
@@ -396,7 +400,7 @@ The user feels the village doesn't yet read like a mobile strategy game, and cho
 - [ ] **Step 6: Pause for the user's look approval** before Task 6: show them the overview and close-ups.
 - [ ] **Step 7: Commit:** "feat: chunkier, painted building style".
 
-### Task 6: Building interaction wrapper
+### Task 6: Building interaction wrapper — DONE (`0c0859b`, `0c544b3`, `1d87a98`; Task 6A `0277202`, `72b5731`)
 
 **Files:**
 - Create: `src/scene/anim.ts`, `src/scene/Building.tsx`, `src/scene/Label.tsx`
@@ -435,6 +439,8 @@ test('easings hit the endpoints', () => {
 
 ### Task 7: Camera rig and controls
 
+> **Carried notes (from Tasks 5–6A):** `clampTarget` is still circular (radius 16); make it fit the square island. Home framing crops the dock and boat. In portrait, side labels (Trophy Monument, Salesforce Spire) clip at the screen edges, and the Keep's label floats high (height 10). Fix these with framing or label heights.
+
 **Files:**
 - Create: `src/scene/CameraRig.tsx`
 - Modify: `src/scene/Scene.tsx`
@@ -465,6 +471,8 @@ test('easings hit the endpoints', () => {
 
 ### Task 9: Splash and HUD
 
+> **Carried note (A16):** the Enter button sets `started: true` only. Don't compute `startedAt`.
+
 **Files:**
 - Create: `src/ui/Splash.tsx`, `src/ui/Hud.tsx` (player card, resources, dock, Quick View/Resume buttons, hint toast), `src/ui/useCountUp.ts`
 - Modify: `src/App.tsx`, `src/styles.css`
@@ -479,6 +487,8 @@ test('easings hit the endpoints', () => {
 - [ ] **Step 4: Commit:** "feat: splash and HUD".
 
 ### Task 10: Building panels
+
+> **Changed by A17 (your request):** there is no panel per hut. `PANELS.workshop` is one **Workshop panel** that lists every project from `data.projects` (name, dates, tech chips, links; sections without data are left out, as in edge case 1), as stacked cards or tabs. Drop the prev/next between huts. The About panel's "See projects" button opens `workshop`. Rewrite the `project panel omits missing fields` test against the Workshop panel. `shortProjectName` is unused now; use it for tab titles, or remove it with its test.
 
 **Files:**
 - Create: `src/ui/Panel.tsx` (shell: right drawer at ≥900 px, bottom sheet at 55vh below that; wood header with icon, name and tag; close button; Esc closes), `src/ui/panels/{About,Experience,Project,Contact,Salesforce,Trailhead,Achievements,WebSkills,Education}.tsx` (each exports `<Name>Panel`, A4), `src/ui/panels/index.ts` (`PANELS: Record<BuildingKind, (p: { def: BuildingDef }) => JSX.Element>`), `src/ui/Chips.tsx`
@@ -547,6 +557,8 @@ test('falls back to Quick View without WebGL', () => {
 - [ ] **Step 5: Commit:** "feat: quick view, fallback, keyboard access".
 
 ### Task 12: Performance, polish and README
+
+> **Carried notes:** `vite build` stalls when it writes `dist/` inside the OneDrive folder, but builds fine to a folder outside it. Note this in the README, or build outside OneDrive or exclude `dist` from sync. Performance: RoundedBox bevel cost, castShadow on small props (584 draw calls), and per-frame allocations in `anim.ts`.
 
 **Files:**
 - Modify: as needed
