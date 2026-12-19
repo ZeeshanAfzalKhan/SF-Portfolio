@@ -544,6 +544,11 @@ export const Arch = ({ w, h, depth = 0.1, ...b }: Base & { w: number; h: number;
   </Shell>
 );
 
+/** A cached arch (see archGeometry) as a <Many> child. */
+export const ArchGeo = ({ w, h, depth = 0.1 }: { w: number; h: number; depth?: number }) => (
+  <primitive object={archGeometry(w, h, depth)} attach="geometry" />
+);
+
 let barrelGeo: THREE.LatheGeometry | null = null;
 
 /** A bulging barrel, 0.56 tall and about 0.23 in radius, base at y=0 (cached). */

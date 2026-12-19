@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { buildingById } from './village';
-import { HOME_DIR, clampTarget, dot, focusPose, framingDistance, isClick, rightOf, screenUpOf, sub } from './camera';
+import { HOME_DIR, clampTarget, dot, focusPose, framingDistance, hiddenBehindKeep, isClick, rightOf, screenUpOf, sub } from './camera';
 
 describe('camera math', () => {
   test('isClick', () => {
@@ -22,5 +22,25 @@ describe('camera math', () => {
   });
   test('clampTarget keeps the view over the island', () => {
     expect(Math.hypot(...(clampTarget([30, 0, 0]).filter((_, i) => i !== 1) as [number, number]))).toBeCloseTo(16);
+  });
+});
+
+describe('hidden behind the Keep from the home view', () => {
+  const keep = buildingById('keep')!;
+  // Same convention as village.ts: x = r·sin(a), z = r·cos(a).
+  const at = (r: number, deg: number, footprint: number) => ({
+    ...buildingById('monument')!,
+    x: r * Math.sin((deg * Math.PI) / 180),
+    z: r * Math.cos((deg * Math.PI) / 180),
+    footprint,
+  });
+  test('a spot straight behind the Keep is hidden, one in front or off to the side is not', () => {
+    expect(hiddenBehindKeep(at(9.5, 245, 1.6), keep, HOME_DIR)).toBe(true);
+    expect(hiddenBehindKeep(at(9.5, 225, 1.6), keep, HOME_DIR)).toBe(true);
+    expect(hiddenBehindKeep(at(9.5, 45, 1.6), keep, HOME_DIR)).toBe(false);
+    expect(hiddenBehindKeep(at(9.5, 135, 1.6), keep, HOME_DIR)).toBe(false);
+  });
+  test('the Trophy Monument is in view', () => {
+    expect(hiddenBehindKeep(buildingById('monument')!, keep, HOME_DIR)).toBe(false);
   });
 });

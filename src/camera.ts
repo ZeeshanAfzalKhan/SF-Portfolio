@@ -72,6 +72,20 @@ export function focusPose(
   return { target, position };
 }
 
+/**
+ * True if, seen along `camDir`, building `b` stands behind the Keep: farther
+ * from the camera than the Keep, and close enough to the camera-to-Keep line
+ * (on the ground plane) that the Keep's bulk covers it.
+ */
+export function hiddenBehindKeep(b: BuildingDef, keep: BuildingDef, camDir: Vec3 = HOME_DIR): boolean {
+  const len = Math.hypot(camDir[0], camDir[2]) || 1;
+  const [vx, vz] = [camDir[0] / len, camDir[2] / len];
+  const [dx, dz] = [b.x - keep.x, b.z - keep.z];
+  const towardCamera = dx * vx + dz * vz;
+  const offLine = Math.abs(dx * vz - dz * vx);
+  return towardCamera < 0 && offLine < keep.footprint + b.footprint;
+}
+
 /** A pointer movement of 6 px or less counts as a click, not a drag. */
 export const isClick = (deltaPx: number): boolean => deltaPx <= 6;
 

@@ -1,7 +1,7 @@
 import type { BuildingDef, BuildingKind } from '../../village';
 import { Keep } from './Keep';
 import { GuildHall } from './GuildHall';
-import { ProjectHut } from './ProjectHut';
+import { ProjectWorkshop } from './ProjectWorkshop';
 import { MessengerPost } from './MessengerPost';
 import { SalesforceSpire } from './SalesforceSpire';
 import { TrailheadLookout } from './TrailheadLookout';
@@ -16,7 +16,7 @@ import { Library } from './Library';
 export const MODELS: Record<BuildingKind, (p: { def: BuildingDef }) => JSX.Element> = {
   keep: Keep,
   guild: GuildHall,
-  hut: ProjectHut,
+  workshop: ProjectWorkshop,
   post: MessengerPost,
   spire: SalesforceSpire,
   lookout: TrailheadLookout,
