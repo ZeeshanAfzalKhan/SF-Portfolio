@@ -2,50 +2,83 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { C, rng, toon, toonUnique } from './materials';
-import { coast, onOpenLawn, PATH_HALF_W } from '../layout';
+import { islandOutline, onOpenLawn, PATH_HALF_W, type Pt } from '../layout';
 import { pathSegments } from '../paths';
-import { ISLAND_RADIUS, PLAZA_INNER, PLAZA_OUTER } from '../village';
+import { ISLAND_HALF, PLAZA_HALF_IN, PLAZA_HALF_OUT } from '../village';
 
-/** Scale every vertex's x/z by the wobbly coastline for its angle. */
-function coastify<T extends THREE.BufferGeometry>(geo: T): T {
-  const p = geo.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i);
-    const z = p.getZ(i);
-    const k = coast(Math.atan2(z, x));
-    p.setXYZ(i, x * k, p.getY(i), z * k);
-  }
-  geo.computeVertexNormals();
-  return geo;
+/**
+ * A THREE.Shape from [x, z] points. Shape space (u, v) is world (x, -z), so after
+ * the -90° X rotation in `flat` the outline lands the right way round, not mirrored.
+ */
+const toShape = (pts: Pt[]) => new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)));
+
+/** Lay shape-space geometry flat: +z (the extrusion and the cap normals) becomes world +y. */
+const flat = <T extends THREE.BufferGeometry>(g: T) => g.rotateX(-Math.PI / 2);
+
+/** A flat ring between two closed [x, z] outlines (either winding). */
+function ringGeometry(outer: Pt[], inner: Pt[]) {
+  const shape = toShape(outer);
+  shape.holes.push(new THREE.Path(inner.map(([x, z]) => new THREE.Vector2(x, -z))));
+  return flat(new THREE.ShapeGeometry(shape));
 }
+
+/** Cheap repeatable hash of a position, in [0, 1). Equal points get equal values, so shared vertices stay welded. */
+const hash3 = (x: number, y: number, z: number) => {
+  const h = Math.sin(Math.round(x * 100) * 12.9898 + Math.round(y * 100) * 78.233 + Math.round(z * 100) * 37.719) * 43758.5453;
+  return h - Math.floor(h);
+};
+
+/**
+ * Extrude an outline into a slab from y = `top` down `depth`, then scale each ring of
+ * vertices toward the centre from 1 at the top to `bottomScale` at the bottom. `rock`
+ * pushes the lower rings in and out at random for a chipped, rocky face.
+ */
+function slab(outline: Pt[], top: number, depth: number, bottomScale: number, steps = 1, rock = 0) {
+  const g = flat(new THREE.ExtrudeGeometry(toShape(outline), { depth, steps, bevelEnabled: false }));
+  g.translate(0, top - depth, 0);
+  const p = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) {
+    const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
+    const f = (top - y) / depth;
+    const k = THREE.MathUtils.lerp(1, bottomScale, f) * (1 + rock * f * (hash3(x, y, z) - 0.5));
+    p.setXYZ(i, x * k, y, z * k);
+  }
+  // ExtrudeGeometry is non-indexed, so this gives every face its own normal: crisp low-poly facets.
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Offsets out from the grass edge: the top of the sand rim, and the inner and outer edges of the foam band. */
+const SAND_TOP = 1.2;
+const FOAM_IN = 1.5;
+const FOAM_OUT = 2.3;
 
 function Terrain() {
   const { top, under, sand } = useMemo(
     () => ({
-      top: coastify(new THREE.CylinderGeometry(17, 15.5, 1.2, 64)),
-      under: coastify(new THREE.CylinderGeometry(15.5, 11, 3, 64)),
-      sand: coastify(new THREE.CylinderGeometry(18.2, 18.6, 0.6, 64)),
+      // Grass top with dirt sides that lean in a little (17 → about 15.6).
+      top: slab(islandOutline(0, 192), 0, 1.2, 0.92),
+      // A coarser, smaller outline, tapering hard and chipped, for the rocky underside.
+      under: slab(islandOutline(-1.5, 60), -1.2, 3, 0.64, 3, 0.14),
+      // The beach: just below the grass, flaring out slightly as it runs under the water.
+      sand: slab(islandOutline(SAND_TOP, 192), -0.45, 0.6, (ISLAND_HALF + 1.6) / (ISLAND_HALF + SAND_TOP)),
     }),
     [],
   );
-  // CylinderGeometry groups: 0 side, 1 top cap, 2 bottom cap.
-  const topMats = useMemo(() => [toon(C.dirt), toon(C.grass), toon(C.dirt)], []);
+  // ExtrudeGeometry groups: 0 the caps, 1 the sides.
+  const topMats = useMemo(() => [toon(C.grass), toon(C.dirt)], []);
   return (
     <group>
-      <mesh geometry={top} material={topMats} position={[0, -0.6, 0]} receiveShadow />
-      <mesh geometry={under} material={toon(C.rock)} position={[0, -2.7, 0]} />
-      <mesh geometry={sand} material={toon(C.sand)} position={[0, -0.75, 0]} receiveShadow />
+      <mesh geometry={top} material={topMats} receiveShadow />
+      <mesh geometry={under} material={toon(C.rock)} />
+      <mesh geometry={sand} material={toon(C.sand)} receiveShadow />
     </group>
   );
 }
 
 function Foam() {
   const mat = useRef<THREE.MeshBasicMaterial>(null);
-  const geo = useMemo(() => {
-    const g = new THREE.RingGeometry(18.4, 19.2, 64);
-    g.rotateX(-Math.PI / 2);
-    return coastify(g);
-  }, []);
+  const geo = useMemo(() => ringGeometry(islandOutline(FOAM_OUT, 192), islandOutline(FOAM_IN, 192)), []);
   useFrame(({ clock }) => {
     if (mat.current) mat.current.opacity = 0.62 + 0.2 * Math.sin(clock.elapsedTime * 1.6);
   });
@@ -66,10 +99,8 @@ function GrassPatches() {
     const out: Array<{ g: THREE.ShapeGeometry; x: number; z: number; size: number; tone: string }> = [];
     for (let tries = 0; out.length < 18 && tries < 600; tries++) {
       const size = 1.1 + rand() * 1.5;
-      const r = PLAZA_OUTER + 1 + rand() * (ISLAND_RADIUS - 2 - (PLAZA_OUTER + 1));
-      const a = rand() * Math.PI * 2;
-      const x = r * Math.sin(a);
-      const z = r * Math.cos(a);
+      const x = (rand() * 2 - 1) * ISLAND_HALF;
+      const z = (rand() * 2 - 1) * ISLAND_HALF;
       const rot = rand() * Math.PI;
       // A wobbly 9-sided blob, already rotated and moved to its world spot.
       const outline: THREE.Vector2[] = [];
@@ -110,42 +141,59 @@ function GrassPatches() {
   );
 }
 
+/** Corners of a centred square of half-side `h`. */
+const square = (h: number): Pt[] => [[h, h], [-h, h], [-h, -h], [h, -h]];
+
+/** The square courtyard round the Keep, with low stone curbs on both edges. */
 function Plaza() {
+  const { paving, curbs } = useMemo(
+    () => ({
+      paving: ringGeometry(square(PLAZA_HALF_OUT), square(PLAZA_HALF_IN)),
+      curbs: [PLAZA_HALF_IN, PLAZA_HALF_OUT].map((h) => ringGeometry(square(h + 0.1), square(h - 0.1))),
+    }),
+    [],
+  );
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} material={toon(C.plaza)} receiveShadow>
-        <ringGeometry args={[PLAZA_INNER, PLAZA_OUTER, 48]} />
-      </mesh>
-      {/* Low stone curbs on both edges give the ring a crisp, built look. */}
-      {[PLAZA_INNER, PLAZA_OUTER].map((r) => (
-        <mesh key={r} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]} material={toon(C.stoneDark)} receiveShadow>
-          <ringGeometry args={[r - 0.1, r + 0.1, 48]} />
-        </mesh>
+      <mesh geometry={paving} position={[0, 0.02, 0]} material={toon(C.plaza)} receiveShadow />
+      {curbs.map((g, i) => (
+        <mesh key={i} geometry={g} position={[0, 0.03, 0]} material={toon(C.stoneDark)} receiveShadow />
       ))}
     </group>
   );
 }
 
+/**
+ * A path strip as a thin slab: square at the door, cut along the courtyard edge it
+ * leaves from, so it meets the square plaza flush even when it runs in at a slant.
+ */
+function stripGeometry(from: Pt, to: Pt) {
+  const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const [dx, dz] = [(to[0] - from[0]) / len, (to[1] - from[1]) / len];
+  const [sx, sz] = [-dz * PATH_HALF_W, dx * PATH_HALF_W];
+  // The courtyard edge the strip starts on: x = ±half or z = ±half.
+  const alongX = Math.abs(from[0]) >= Math.abs(from[1]);
+  const edge = Math.sign(alongX ? from[0] : from[1]) * PLAZA_HALF_OUT;
+  const onEdge = (px: number, pz: number): Pt => {
+    const t = alongX ? (edge - px) / dx : (edge - pz) / dz;
+    return [px + dx * t, pz + dz * t];
+  };
+  const outline: Pt[] = [
+    onEdge(from[0] + sx, from[1] + sz),
+    onEdge(from[0] - sx, from[1] - sz),
+    [to[0] - sx, to[1] - sz],
+    [to[0] + sx, to[1] + sz],
+  ];
+  const g = flat(new THREE.ExtrudeGeometry(toShape(outline), { depth: 0.06, bevelEnabled: false }));
+  return g.translate(0, 0.01, 0);
+}
+
 function Paths() {
-  const strips = useMemo(
-    () =>
-      pathSegments().map(({ from, to }) => {
-        const dx = to[0] - from[0];
-        const dz = to[1] - from[1];
-        return {
-          position: [(from[0] + to[0]) / 2, 0.04, (from[1] + to[1]) / 2] as [number, number, number],
-          rotationY: Math.atan2(dx, dz),
-          length: Math.hypot(dx, dz),
-        };
-      }),
-    [],
-  );
+  const strips = useMemo(() => pathSegments().map(({ from, to }) => stripGeometry(from, to)), []);
   return (
     <group>
-      {strips.map((s, i) => (
-        <mesh key={i} position={s.position} rotation={[0, s.rotationY, 0]} material={toon(C.path)} receiveShadow>
-          <boxGeometry args={[PATH_HALF_W * 2, 0.06, s.length]} />
-        </mesh>
+      {strips.map((g, i) => (
+        <mesh key={i} geometry={g} material={toon(C.path)} receiveShadow />
       ))}
     </group>
   );

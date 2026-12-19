@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { C, rng, toonUnique } from './materials';
 import { scatter } from '../paths';
-import { coast, DOCK_ANGLE, onLawn, onOpenLawn, polar, WINDMILL } from '../layout';
+import { DOCK_ANGLE, islandOutline, onIsland, onOpenLawn, WINDMILL } from '../layout';
 
 type V3 = [number, number, number];
 
@@ -21,6 +21,8 @@ const STATIC = { frustumCulled: false, frames: 2 } as const;
 const TINTED = toonUnique(C.white);
 
 const angleDiff = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+/** Compass angle of (x, z) in degrees, the village.ts convention (x = r·sin a, z = r·cos a). */
+const compass = (x: number, z: number) => (Math.atan2(x, z) * 180) / Math.PI;
 
 const TREE_COUNT = 70;
 const CANOPY_R = 0.72;
@@ -30,7 +32,7 @@ const clearOfWindmill = (x: number, z: number, gap: number) => Math.hypot(x - WI
 /**
  * The scatter(·, 7, 1.1) sequence, over-sampled with the same seed: the first 70
  * spots whose canopy (at its random scale) stays on the lawn and off the paths,
- * the plaza ring and the windmill.
+ * the plaza square and the windmill.
  */
 const trees = (() => {
   const rand = rng(77);
@@ -72,6 +74,8 @@ function Trees() {
   );
 }
 
+const RIM_SAMPLES = 240;
+
 function Rocks() {
   const rocks = useMemo(() => {
     const rand = rng(23);
@@ -85,22 +89,23 @@ function Rocks() {
       });
     // On the grass: 10, clear of the trees.
     scatter(40, 21, 1.2)
-      .filter(([x, z]) => onLawn(x, z, 0.6) && clearOfWindmill(x, z, 1.9) && trees.every((t) => Math.hypot(x - t.x, z - t.z) > 1))
+      .filter(([x, z]) => onIsland(x, z, 0.6) && clearOfWindmill(x, z, 1.9) && trees.every((t) => Math.hypot(x - t.x, z - t.z) > 1))
       .slice(0, 10)
       .forEach(([x, z]) => add(x, 0.05, z, 0.25 + rand() * 0.2));
     // Around the coast: 7 on the sand rim and 8 in the water, away from the dock.
-    const ring = (n: number, r0: number, r1: number, y: number, s0: number, s1: number) => {
+    // Each sits at a random spot on the coast pushed out by a random offset.
+    const ring = (n: number, o0: number, o1: number, y: number, s0: number, s1: number) => {
       for (let placed = 0; placed < n; ) {
-        const deg = rand() * 360;
-        if (angleDiff(deg, DOCK_ANGLE) < 14) continue;
-        const [x, z] = polar(1, deg);
-        const r = (r0 + rand() * (r1 - r0)) * coast(Math.atan2(z, x));
-        add(x * r, y, z * r, s0 + rand() * (s1 - s0));
+        const at = rand();
+        const outline = islandOutline(o0 + rand() * (o1 - o0), RIM_SAMPLES);
+        const [x, z] = outline[Math.floor(at * RIM_SAMPLES)];
+        if (angleDiff(compass(x, z), DOCK_ANGLE) < 14) continue;
+        add(x, y, z, s0 + rand() * (s1 - s0));
         placed++;
       }
     };
-    ring(7, 17.3, 17.9, -0.42, 0.3, 0.55);
-    ring(8, 19.8, 25, -0.6, 0.5, 1.1);
+    ring(7, 0.3, 0.9, -0.42, 0.3, 0.55);
+    ring(8, 2.8, 8, -0.6, 0.5, 1.1);
     return out;
   }, []);
   return (

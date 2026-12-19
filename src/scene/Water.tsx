@@ -1,11 +1,13 @@
 import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { coast } from '../layout';
+import { edgeWobble, roundedSquareSdf } from '../layout';
+import { CORNER_R, ISLAND_HALF } from '../village';
 
 const DEEP = new THREE.Color('#3fb7e8');
 const SHALLOW = new THREE.Color('#72dde2');
-const SAND_EDGE = 18.6;
+/** How far the sand's waterline sits out from the grass edge. */
+const SAND_OFFSET = 1.6;
 const SHALLOW_WIDTH = 7;
 
 /**
@@ -19,7 +21,7 @@ function shallowsColors(geo: THREE.PlaneGeometry) {
     const x = p.getX(i);
     const y = p.getY(i);
     // The plane is laid flat with rotation -90° about X, so world z = -y.
-    const d = Math.hypot(x, y) - SAND_EDGE * coast(Math.atan2(-y, x));
+    const d = roundedSquareSdf(x, -y, ISLAND_HALF, CORNER_R) - edgeWobble(x, -y) - SAND_OFFSET;
     const f = Math.pow(THREE.MathUtils.clamp(1 - d / SHALLOW_WIDTH, 0, 1), 1.4);
     colors[i * 3] = THREE.MathUtils.lerp(1, SHALLOW.r / DEEP.r, f);
     colors[i * 3 + 1] = THREE.MathUtils.lerp(1, SHALLOW.g / DEEP.g, f);

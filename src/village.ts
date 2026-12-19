@@ -28,10 +28,14 @@ export interface BuildingDef {
   projectIndex?: number;
 }
 
-export const ISLAND_RADIUS = 17;
-export const PLAZA_INNER = 3.8;
-export const PLAZA_OUTER = 5.2;
-export const PLAZA_WALK = 4.5;
+/** Half the side of the square grass slab (34×34), before the edge wobble. */
+export const ISLAND_HALF = 17;
+/** Radius of the island's rounded corners. */
+export const CORNER_R = 3.5;
+/** The square courtyard round the Keep: inner and outer half-sides, and the half-side villagers walk. */
+export const PLAZA_HALF_IN = 3.8;
+export const PLAZA_HALF_OUT = 5.2;
+export const PLAZA_WALK_HALF = 4.5;
 
 const deg = (d: number) => (d * Math.PI) / 180;
 
@@ -79,7 +83,7 @@ const projects = layoutProjects(data.projects.length).map((pos, i) => {
 });
 
 export const buildings: BuildingDef[] = [
-  { id: 'keep', kind: 'keep', name: 'The Keep', tag: 'About me', x: 0, z: 0, rotation: deg(45), footprint: 3.6, height: 9.4 },
+  { id: 'keep', kind: 'keep', name: 'The Keep', tag: 'About me', x: 0, z: 0, rotation: 0, footprint: 3.6, height: 9.4 },
   place({ id: 'guild', kind: 'guild', name: 'Guild Hall', tag: plural(data.experience.length, 'role'), footprint: 2.6, height: 4.6 }, 9.5, 10),
   ...projects,
   place({ id: 'post', kind: 'post', name: 'Messenger Post', tag: 'Contact', footprint: 1.6, height: 3.4 }, 10, 128),

@@ -71,4 +71,3 @@ export function toonUnique(color: string, opts: THREE.MeshToonMaterialParameters
 }
 
 export { rng } from '../rng';
-export { coast } from '../layout';

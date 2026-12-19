@@ -3,10 +3,15 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Box, Cone, Cyl, type V3 } from './parts';
 import { C, toon } from './materials';
-import { DOCK_ANGLE, polar, WINDMILL } from '../layout';
+import { DOCK_ANGLE, onIsland, polar, WINDMILL } from '../layout';
 
 const deg = (d: number) => (d * Math.PI) / 180;
-const DOCK_START = 16.8;
+/** The dock starts just inside the point where its direction meets the grass edge. */
+const DOCK_START = (() => {
+  let r = 10;
+  while (onIsland(...polar(r, DOCK_ANGLE))) r += 0.02;
+  return r - 0.2;
+})();
 const DOCK_LEN = 6.4;
 
 // The tower tapers from r1.1 at y0.3 to r0.75 at y3.3; things on its face lean back by the same slope.
