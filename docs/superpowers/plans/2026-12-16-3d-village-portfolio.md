@@ -10,7 +10,7 @@
 
 **Spec:** None written. The user skipped the design step and asked straight for a plan, so the **Design** section below stands in for the spec. Content source: `Portfolio/portfolio_data.json`.
 
-## Status — paused after Task 5 (2026-12-17)
+## Status — paused after Task 5; Tasks 5A and 5B added (2026-12-19)
 
 **Done and reviewed** on branch `feat/3d-village` in the `3dportfolio` git repo:
 
@@ -26,7 +26,9 @@
 
 **What you'd see now:** `npm run dev` then `/?autostart=1` shows the island: water, sand, foam, trees, rocks, flowers, windmill, dock and boat, and drifting clouds. **The buildings are not shown yet.** All nine models exist in `src/scene/buildings/`, but nothing places them until Task 6 adds the `<Building>` wrapper. Task 5's check screenshot, with the buildings temporarily placed, is `.superpowers/sdd/2026-12-16-3d-village-portfolio/shots/t5-fix-desktop.png`.
 
-**To resume:** continue with **Task 6** using subagent-driven development, starting from `HEAD` (`8da2c32`). The ledger, task briefs, constraints, reviewer files and screenshots live in `.superpowers/sdd/2026-12-16-3d-village-portfolio/`. That folder is git-ignored, so it exists only on this machine.
+**Change of direction (2026-12-19):** after seeing the village, you said it doesn't yet look like a mobile strategy game. You chose (1) **chunkier, richer buildings** and (2) a **square island with a square courtyard** in place of the round ones. These became **Task 5A** (square base) and **Task 5B** (chunkier, painted building style), inserted before Task 6, and amendments A11–A13 below. As you asked, they are planned only; nothing has been built for them yet.
+
+**To resume:** continue with **Task 5A**, then 5B (which pauses for your approval of the look), then Task 6, using subagent-driven development from `HEAD`. The ledger, task briefs, constraints, reviewer files and screenshots live in `.superpowers/sdd/2026-12-16-3d-village-portfolio/`. That folder is git-ignored, so it exists only on this machine.
 
 **Shared modules added in Tasks 4–5** (later tasks should use these, not copies):
 - `src/layout.ts`: `coast`, `polar`, `PATH_HALF_W`, `onLawn`, `onOpenLawn`, `WINDMILL`, `DOCK_ANGLE`.
@@ -46,6 +48,9 @@
 - **A7:** `framingDistance(aspect) = min(40 · max((16/9)/aspect, 1)^0.75, 60)`, so every portrait screen gets 60. A phone won't fit the whole 38-unit island in its first view. Task 12's mobile screenshot decides whether to retune this.
 - **A8:** Commit messages carry no `Co-Authored-By` trailer (your standing rule).
 - **A9:** The Guild Hall base is 4.38×2.78, not 4.4×2.8. At the exact size its corners reach 2.608, past its 2.6 footprint, and the footprint wins because it drives the hover ring and the door positions.
+- **A11:** Square base (Task 5A). The island becomes a 34×34 rounded-corner square (`ISLAND_HALF = 17`, `CORNER_R = 3.5`) with a gently wobbling edge, and the plaza becomes a square courtyard (`PLAZA_HALF_IN = 3.8`, `PLAZA_HALF_OUT = 5.2`). Every "radius 17" or "plaza ring" mention elsewhere in this plan now means these squares, and code uses `onIsland()` instead of radius checks. The Keep's rotation becomes 0.
+- **A12:** Richer style (Task 5B). Buildings and decor move from flat cel-shaded `MeshToonMaterial` to `MeshStandardMaterial` with deterministic, code-generated painted textures (stone, planks, shingles, plaster), bevelled edges, chunkier proportions, warmer light, contact shadows and a gentle glow. Textures generated in code are allowed; the "no external textures" rule still stands. The Canvas may drop `flat` for ACES tone mapping if the screenshots look better.
+- **A13:** New dependency `@react-three/postprocessing ^2.16.3`, used for bloom and vignette, which are turned off on touch devices and when performance drops.
 - **A10:** Every building model fits inside its `footprint` in plan view and stays below its label `height`. The Guild Hall (2.594/2.6) and huts (1.397/1.4) have almost no margin, so re-measure after any change to them.
 
 **Minor review notes, not yet fixed** (fold into Task 12 or ignore):
@@ -74,11 +79,11 @@
 - A plain-text "Quick View" of all content is always one click away and is the automatic fallback when WebGL is unavailable.
 - Respect `prefers-reduced-motion`: no drop-in intro, instant camera moves, villagers stand still.
 - Fonts: `Lilita One` (headings, labels, buttons) and `Nunito` 500/700/800 (body), from Google Fonts.
-- Canvas `dpr={[1, 1.75]}`, `flat` (no tone mapping, so the cartoon colours stay vivid), soft shadows.
+- Canvas `dpr={[1, 1.75]}`, `flat` (no tone mapping, so the cartoon colours stay vivid), soft shadows. *(A12: Task 5B may switch to ACES tone mapping.)*
 
 ## Design
 
-**Look.** A round floating island (radius 17, wobbly coastline) with a grass top, dirt sides, a rocky underside, a sand rim and low-poly animated water reaching into sky-blue fog (`#9fdcff`). Materials are cel-shaded `MeshToonMaterial` with a 3-tone gradient map. Palette: grass `#78c850`, stone `#d8d2c6`, wood `#a86d3f`, roof red `#e0503c`, roof blue `#2f86d8`, plus the user's accents, Salesforce blue `#00a1e0` and teal `#00d1b2`, on banners, the spire and the HUD. The HUD is chunky and game-like: wood headers `#7a4a26`, parchment bodies `#fdf3dc`, thick dark outlines `#3b2414`, and green press-down buttons `#6cc04a`.
+**Look.** *(Updated by A11/A12: the island and plaza are square, and the buildings are chunkier with painted textures; see Tasks 5A and 5B.)* A round floating island (radius 17, wobbly coastline) with a grass top, dirt sides, a rocky underside, a sand rim and low-poly animated water reaching into sky-blue fog (`#9fdcff`). Materials are cel-shaded `MeshToonMaterial` with a 3-tone gradient map. Palette: grass `#78c850`, stone `#d8d2c6`, wood `#a86d3f`, roof red `#e0503c`, roof blue `#2f86d8`, plus the user's accents, Salesforce blue `#00a1e0` and teal `#00d1b2`, on banners, the spire and the HUD. The HUD is chunky and game-like: wood headers `#7a4a26`, parchment bodies `#fdf3dc`, thick dark outlines `#3b2414`, and green press-down buttons `#6cc04a`.
 
 **Buildings → content** (the camera looks in from the +x/+z corner, so the front holds the key content):
 
@@ -299,6 +304,89 @@ Every model sits on y=0, faces local +Z, fits within its `footprint` and stays b
 - [x] **Step 4: Model the Lookout, Monument, Forge and Library.** Lookout: 4 wooden legs h3, braces, a platform at y3.1 with a railing, a 4-sided cone roof, a green flag (`#2e844a`) and a ladder. Monument: 3 stepped plinths, a marble pillar and a gold trophy (LatheGeometry profile plus 2 torus handles) turning slowly, with 3 orbiting gold stars. Forge: a plaster and timber workshop, a red gable roof, a stone chimney with `Smoke` and `Embers`, a glowing orange window, an anvil and barrels. Library: a round body (r1.4, h2, 16 segments), 8 columns, a cornice, a teal dome (`Dome`) and a gold finial.
 - [x] **Step 5: Verify.** Temporarily render all models in `World.tsx`, take a screenshot as in Task 4, and check that each one is recognisable, in proportion and inside its footprint. Revert the temporary render.
 - [x] **Step 6: Commit:** "feat: building models and effects".
+
+### Task 5A: Square island and square plaza (added 2026-12-19, A11)
+
+The user wants the base to read like a strategy-game board: a square island with a square courtyard around the Keep. The camera looks in from the 45° corner, so the square shows on screen as a diamond.
+
+**Files:**
+- Modify: `src/village.ts`. Replace `ISLAND_RADIUS`, `PLAZA_INNER`, `PLAZA_OUTER` and `PLAZA_WALK` with `ISLAND_HALF = 17` (half the side of the grass slab, 34×34), `CORNER_R = 3.5`, `PLAZA_HALF_IN = 3.8`, `PLAZA_HALF_OUT = 5.2` and `PLAZA_WALK_HALF = 4.5`. Building positions stay as they are (polar placements). The Keep's `rotation` becomes `0` so it sits square in the courtyard.
+- Modify: `src/layout.ts`. Remove `coast`. Add `roundedSquareSdf(x, z, half, r): number` (signed distance, negative inside), `edgeWobble(x, z): number` (a small deterministic edge noise, |value| ≤ 0.35), `onIsland(x, z, margin = 0): boolean`, `islandOutline(offset: number, segments: number): Pt[]` (the wobbly rounded-square outline grown by `offset`, used to build geometry) and `squareEdgeDistance(dx, dz, half): number` (distance from the centre to a square's edge along a unit direction). `onLawn` and `onOpenLawn` switch to `onIsland` and the square plaza. Check that `WINDMILL` still sits inside the island. `DOCK_ANGLE` stays at 35°; the dock now starts where that direction meets the island edge.
+- Modify: `src/paths.ts`. `pathSegments` starts each path on the plaza's outer square edge (`squareEdgeDistance` with `PLAZA_HALF_OUT`). `routeBetween` walks around the square ring at `PLAZA_WALK_HALF`, rounding its corners, instead of along an arc. `scatter` keeps points on the island (margin 1.5) and outside the plaza square (+0.5).
+- Modify: `src/scene/Island.tsx`. Build the grass slab, the tapering rocky underside, the sand rim and the foam band from `islandOutline` with `ExtrudeGeometry`/`ShapeGeometry`. The underside uses a smaller outline. The rim and foam use positive offsets (about +1.2 and +1.6). The plaza becomes a square courtyard ring with stone curbs on both edges. Path strips keep `PATH_HALF_W`.
+- Modify: `src/scene/Water.tsx` (shallows tint uses `roundedSquareSdf`), `src/scene/Nature.tsx`, `src/scene/Decor.tsx`, and `src/scene/materials.ts` (remove the `coast` re-export).
+- Test: update `src/village.test.ts`, `src/paths.test.ts` and `src/layout.test.ts`.
+
+**Interfaces:**
+- Produces the constants and functions above. Later tasks use `onIsland` in place of any radius check, and `PLAZA_HALF_*` in place of the plaza radii.
+
+- [ ] **Step 1: Update the tests first (RED).**
+
+```ts
+test('every building sits on the island', () => {
+  for (const b of buildings) expect(onIsland(b.x, b.z, b.footprint + 1)).toBe(true);
+});
+test.each([1, 3, 6])('%i huts stay on the island', (n) => {
+  for (const p of layoutProjects(n)) expect(onIsland(p.x, p.z, 1.4 + 1)).toBe(true);
+});
+test('square island with rounded corners', () => {
+  expect(onIsland(15, 0)).toBe(true);
+  expect(onIsland(0, -15)).toBe(true);
+  expect(onIsland(18, 0)).toBe(false);
+  expect(onIsland(16.5, 16.5)).toBe(false);          // the corner is rounded off
+  for (const [x, z] of islandOutline(0, 256)) expect(Math.max(Math.abs(x), Math.abs(z))).toBeLessThanOrEqual(ISLAND_HALF + 0.4);
+});
+test('paths start on the plaza square edge', () => {
+  for (const s of pathSegments()) expect(Math.max(Math.abs(s.from[0]), Math.abs(s.from[1]))).toBeCloseTo(PLAZA_HALF_OUT, 1);
+});
+test('routes go around the courtyard, never through it', () => {
+  const r = routeBetween(buildingById('forge')!, buildingById('post')!);
+  for (const [x, z] of r) expect(Math.max(Math.abs(x), Math.abs(z))).toBeGreaterThan(PLAZA_HALF_IN);
+});
+test('scatter stays on the island and off the plaza', () => {
+  for (const [x, z] of scatter(70, 7, 1.1)) {
+    expect(onIsland(x, z, 1.5)).toBe(true);
+    expect(Math.max(Math.abs(x), Math.abs(z))).toBeGreaterThan(PLAZA_HALF_OUT + 0.5);
+  }
+});
+```
+
+  Keep the existing overlap, door-point, determinism and `onOpenLawn` tests, adapted to the new names.
+- [ ] **Step 2:** Run `npm test`. Expected: FAIL on the new names.
+- [ ] **Step 3: Implement** the layout, paths and village changes until `npm test` and `npx tsc --noEmit` pass.
+- [ ] **Step 4: Rebuild the island visuals.** The coast is a rounded square with a gentle wobble, the sand rim and foam follow it, and trees, rocks, flowers, tufts and grass patches all stay on the lawn. Rocks in the water sit just outside the new rim.
+- [ ] **Step 5: Verify.** Take 1440×900 and 390×844 `?autostart=1` screenshots, and one with the buildings placed temporarily (as in Task 5 Step 5; revert afterwards). Expected: a diamond-shaped board on screen with a square courtyard, straight paths to each door, nothing hanging off an edge, and buildings clear of the plaza and the coast. Note in the report how much of the board the home view shows; Task 7 decides the final first view.
+- [ ] **Step 6: Commit:** "feat: square island and courtyard".
+
+### Task 5B: Chunkier, richer buildings (added 2026-12-19, A12–A13)
+
+The user feels the village doesn't yet read like a mobile strategy game, and chose "chunkier, richer buildings". Push all nine buildings, plus the windmill, dock and boat, toward that genre look. This is still **original art**: no Clash of Clans building designs, characters or UI.
+
+**Files:**
+- Create: `src/scene/textures.ts`. Deterministic `CanvasTexture`s generated in code (use `rng`; nothing downloaded): `stone` (staggered blocks with mortar and per-block tone variation), `planks` (wood boards with grain and seams), `shingles` (overlapping roof tiles), `plaster` (soft speckle). Each is 256×256, uses `RepeatWrapping` and is created lazily on first use, never at import time, so tests in jsdom don't touch canvas.
+- Modify: `src/scene/materials.ts`. Add `painted(surface: 'stone' | 'planks' | 'shingles' | 'plaster' | 'plain', color: string, emissive?: string): THREE.MeshStandardMaterial`, cached by its arguments. It uses `MeshStandardMaterial` with the surface texture tinted by `color`, roughness about 0.8, and no metalness except on gold trim.
+- Modify: `src/scene/parts.tsx`. Primitives take an optional `surface` prop (painted material) and an optional `bevel` radius. `Box` with a bevel renders drei `<RoundedBox>`. `Roof` and `SlabRoof` get bevelled edges and a default 15% eave overhang.
+- Modify: the 9 files in `src/scene/buildings/`, plus `src/scene/Decor.tsx`. Make them chunkier:
+  - thicker walls and wider plinths, with corner stones on stone buildings;
+  - oversized, overhanging, slightly bowed or thick roofs in rich colours, with gold ridge caps or finials;
+  - bevelled beams and window frames, with deeper window recesses;
+  - a few props per building (barrels, crates, lanterns, banners) where they don't break the footprint.
+- Modify: `src/scene/World.tsx`. Use a warmer sun (`#fff0d6`, tuned intensity) and a tuned hemisphere light. Add a soft dark contact-shadow decal under each building (a radial-gradient texture on a ground plane, sized from `footprint`).
+- Modify: `src/scene/Scene.tsx`. Add a gentle glow on emissive windows and gold through `@react-three/postprocessing` (`Bloom` with a high luminance threshold, plus a subtle `Vignette`). Turn the effects off on coarse-pointer or touch devices, and when drei's `PerformanceMonitor` reports a decline. Tone mapping may move from `flat` to ACES if it looks better; decide by screenshot (A12).
+- Modify: `package.json`. Add `@react-three/postprocessing ^2.16.3` (the 2.x line supports fiber 8; 3.x needs fiber 9 and React 19).
+- Modify if needed: `src/village.ts` footprints and heights, if chunkier buildings need more room. The overlap, island and route tests must still pass.
+
+**Interfaces:**
+- Consumes: Task 5A's layout. `MODELS`, `Sparkles`, `DustRing` and every model's props stay exactly as they are, because Task 6 consumes them unchanged.
+- Produces: `painted(...)`, the `surface` and `bevel` props on primitives, and `src/scene/textures.ts`.
+
+- [ ] **Step 1: Build textures and materials.** Write `textures.ts` and `painted()`, check them on one building (the Keep), and take a close-up screenshot.
+- [ ] **Step 2: Convert all nine buildings**, then the windmill, dock and boat. Nature (trees, rocks) may stay cel-shaded if the screenshots look cohesive; otherwise move them to `painted('plain', …)` too.
+- [ ] **Step 3: Tune the lighting and glow,** with the effects off on touch devices.
+- [ ] **Step 4: Re-measure every model** against its `footprint` and `height` (A10) and record the table in the report. Adjust `village.ts` if needed and re-run `npm test`.
+- [ ] **Step 5: Verify.** Take a 1440×900 overview, close-ups (2–3 buildings each), a 390×844 portrait, and a side-by-side comparison with `shots/t5-fix-desktop.png`. Expected: buildings that look sculpted and textured rather than flat-shaded, warm light, readable from the home view, under about 300 draw calls, and no frame-time regression worth noting on desktop.
+- [ ] **Step 6: Pause for the user's look approval** before Task 6: show them the overview and close-ups.
+- [ ] **Step 7: Commit:** "feat: chunkier, painted building style".
 
 ### Task 6: Building interaction wrapper
 
