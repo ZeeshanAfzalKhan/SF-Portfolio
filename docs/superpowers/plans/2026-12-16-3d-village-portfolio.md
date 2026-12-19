@@ -10,7 +10,7 @@
 
 **Spec:** None written. The user skipped the design step and asked straight for a plan, so the **Design** section below stands in for the spec. Content source: `Portfolio/portfolio_data.json`.
 
-## Status — paused after Task 5; Tasks 5A and 5B added (2026-12-19)
+## Status — Tasks 1–5D done; Task 6 in progress (2026-12-19)
 
 **Done and reviewed** on branch `feat/3d-village` in the `3dportfolio` git repo:
 
@@ -21,6 +21,12 @@
 | 3. Store and camera math | `2f0fa07` | clean (minor notes below) |
 | 4. Island environment | `427e863`, `78bb6d7` | clean after 1 fix round (shared clearance helpers) |
 | 5. Building models and effects | `b0f724a`, `8da2c32` | clean after 1 fix round (models kept inside footprints) |
+| 5A. Square island and courtyard | `e5709f1` | clean |
+| 5B. Chunkier, painted building style | `fba67ba`, `878932b` | clean after 1 fix round (contact shadows travel with the buildings) |
+| 5C. Remove the dirt paths (your request) | `5ebd822` | clean |
+| 5D. Remove the courtyard path around the Keep (your request) | `f7eb35e` | clean |
+
+**You approved the look on 2026-12-19:** square island, chunkier painted buildings, everything on open grass with no visible paths.
 
 `npm test` gives 25/25 passing (6 files), and `npx tsc --noEmit` is clean. The working tree is clean and there is no stash left.
 
@@ -51,6 +57,8 @@
 - **A11:** Square base (Task 5A). The island becomes a 34×34 rounded-corner square (`ISLAND_HALF = 17`, `CORNER_R = 3.5`) with a gently wobbling edge, and the plaza becomes a square courtyard (`PLAZA_HALF_IN = 3.8`, `PLAZA_HALF_OUT = 5.2`). Every "radius 17" or "plaza ring" mention elsewhere in this plan now means these squares, and code uses `onIsland()` instead of radius checks. The Keep's rotation becomes 0.
 - **A12:** Richer style (Task 5B). Buildings and decor move from flat cel-shaded `MeshToonMaterial` to `MeshStandardMaterial` with deterministic, code-generated painted textures (stone, planks, shingles, plaster), bevelled edges, chunkier proportions, warmer light, contact shadows and a gentle glow. Textures generated in code are allowed; the "no external textures" rule still stands. The Canvas may drop `flat` for ACES tone mapping if the screenshots look better.
 - **A13:** New dependency `@react-three/postprocessing ^2.16.3`, used for bloom and vignette, which are turned off on touch devices and when performance drops.
+- **A14:** No visible paths (Tasks 5C and 5D, your request). The dirt strips and the courtyard paving and curbs are removed. The invisible walking lanes (`pathSegments`, `PATH_HALF_W`), the plaza clearance and the walk ring (`PLAZA_HALF_*`) stay, so trees keep those areas open and villagers (Task 8) walk across grass.
+- **A15:** Contact shadows are rendered by `GroundShadows({ items })` from `src/scene/props.tsx` for the buildings actually mounted, never from World.tsx. Task 6's building layer renders it.
 - **A10:** Every building model fits inside its `footprint` in plan view and stays below its label `height`. The Guild Hall (2.594/2.6) and huts (1.397/1.4) have almost no margin, so re-measure after any change to them.
 
 **Minor review notes, not yet fixed** (fold into Task 12 or ignore):
