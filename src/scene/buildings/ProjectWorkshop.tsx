@@ -105,11 +105,11 @@ const WINDOWS: Win[] = [
 
 const DOOR_BANDS: Xf[] = [0.32, 0.74].map((y) => ({ p: [0, PLINTH + y, FRONT + 0.1] }));
 
-// Chimney on the -x gable: footing, stack and cap.
+// Chimney on the -x gable: footing, stack and cap. It overhangs the plinth, so it stands on the grass.
 const CHIMNEY: V3 = [-(HW + 0.27), 0, HZ - 0.4];
 const CHIMNEY_TOP = 4.15;
 const CHIMNEY_COURSES: Xf[] = [
-  { p: [CHIMNEY[0], PLINTH + 0.25, CHIMNEY[2]], s: [0.66, 0.5, 0.66] },
+  { p: [CHIMNEY[0], 0.4, CHIMNEY[2]], s: [0.66, 0.8, 0.66] },
   { p: [CHIMNEY[0], CHIMNEY_TOP, CHIMNEY[2]], s: [0.68, 0.16, 0.68] },
 ];
 
@@ -228,7 +228,7 @@ export function ProjectWorkshop({ def }: { def: BuildingDef }) {
       <Lanterns items={[{ p: [-0.8, PLINTH + 1.0, FRONT + 0.1] }, { p: [0.8, PLINTH + 1.0, FRONT + 0.1] }]} />
 
       {/* Chimney and smoke, drifting away from the hall */}
-      <Box size={[0.55, CHIMNEY_TOP - PLINTH, 0.55]} position={[CHIMNEY[0], (CHIMNEY_TOP + PLINTH) / 2, CHIMNEY[2]]} color={C.wallStone} surface="stone" bevel={0.05} />
+      <Box size={[0.55, CHIMNEY_TOP, 0.55]} position={[CHIMNEY[0], CHIMNEY_TOP / 2, CHIMNEY[2]]} color={C.wallStone} surface="stone" bevel={0.05} />
       <Many items={CHIMNEY_COURSES} color={C.baseStone} surface="stone">
         <BevelGeo args={[1, 1, 1]} r={0.08} />
       </Many>

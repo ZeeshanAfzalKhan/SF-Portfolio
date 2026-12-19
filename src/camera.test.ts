@@ -39,6 +39,8 @@ describe('hidden behind the Keep from the home view', () => {
     expect(hiddenBehindKeep(at(9.5, 225, 1.6), keep, HOME_DIR)).toBe(true);
     expect(hiddenBehindKeep(at(9.5, 45, 1.6), keep, HOME_DIR)).toBe(false);
     expect(hiddenBehindKeep(at(9.5, 135, 1.6), keep, HOME_DIR)).toBe(false);
+    // Behind the Keep but well off to the side of the camera's line: still in view.
+    expect(hiddenBehindKeep(at(9.5, 285, 1.6), keep, HOME_DIR)).toBe(false);
   });
   test('the Trophy Monument is in view', () => {
     expect(hiddenBehindKeep(buildingById('monument')!, keep, HOME_DIR)).toBe(false);
