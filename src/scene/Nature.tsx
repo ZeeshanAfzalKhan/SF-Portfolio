@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Instance, Instances } from '@react-three/drei';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { C, rng, toonUnique } from './materials';
+import { C, rng } from './materials';
 import { scatter } from '../paths';
 import { DOCK_ANGLE, islandOutline, onIsland, onOpenLawn, WINDMILL } from '../layout';
 
@@ -16,9 +16,11 @@ const PETALS = ['#ffffff', '#ffd84d', '#ff7aa8', '#ff5a4f', '#b48cff', '#ffffff'
 const STATIC = { frustumCulled: false, frames: 2 } as const;
 
 // drei's <Instances> always attaches an instanceColor buffer, so every instanced mesh uses
-// this white base tinted per instance. Kept apart from the cached toon() materials that
-// plain meshes use, so three.js doesn't swap shader programs between instanced and plain draws.
-const TINTED = toonUnique(C.white);
+// this white base tinted per instance. Kept apart from the cached materials that plain
+// meshes use, so three.js doesn't swap shader programs between instanced and plain draws.
+// Standard (lit like the painted buildings) with flat facets, so trees and rocks read as
+// sculpted low-poly shapes next to the buildings rather than flat cel-shaded cut-outs.
+const TINTED = new THREE.MeshStandardMaterial({ color: C.white, roughness: 0.9, flatShading: true });
 
 const angleDiff = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
 /** Compass angle of (x, z) in degrees, the village.ts convention (x = r·sin a, z = r·cos a). */

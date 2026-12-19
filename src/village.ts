@@ -83,8 +83,8 @@ const projects = layoutProjects(data.projects.length).map((pos, i) => {
 });
 
 export const buildings: BuildingDef[] = [
-  { id: 'keep', kind: 'keep', name: 'The Keep', tag: 'About me', x: 0, z: 0, rotation: 0, footprint: 3.6, height: 9.4 },
-  place({ id: 'guild', kind: 'guild', name: 'Guild Hall', tag: plural(data.experience.length, 'role'), footprint: 2.6, height: 4.6 }, 9.5, 10),
+  { id: 'keep', kind: 'keep', name: 'The Keep', tag: 'About me', x: 0, z: 0, rotation: 0, footprint: 3.9, height: 10 },
+  place({ id: 'guild', kind: 'guild', name: 'Guild Hall', tag: plural(data.experience.length, 'role'), footprint: 3.05, height: 4.6 }, 9.5, 10),
   ...projects,
   place({ id: 'post', kind: 'post', name: 'Messenger Post', tag: 'Contact', footprint: 1.6, height: 3.4 }, 10, 128),
   place({ id: 'spire', kind: 'spire', name: 'Salesforce Spire', tag: plural(skillCount(s.salesforce), 'skill'), footprint: 1.7, height: 9.6 }, 9.5, 165),

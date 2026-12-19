@@ -1,6 +1,6 @@
 import type { BuildingDef } from '../../village';
 import { C } from '../materials';
-import { Box, Cone, Cyl, Flag, Many, phaseOf, type Xf } from '../parts';
+import { Ball, BevelGeo, Box, ConeRoof, Crates, Cyl, Flag, Lanterns, Many, phaseOf, type Xf } from '../parts';
 
 const DECK = 3.1;
 const GREEN = '#2e844a';
@@ -51,56 +51,64 @@ const RUNGS: Xf[] = Array.from({ length: 8 }, (_, i) => {
 });
 const LADDER_RAILS: Xf[] = [-0.22, 0.22].map((x) => ({ p: [x, DECK / 2 + 0.05, ladderZ(DECK / 2)], r: [-LADDER_TILT, 0, 0] }));
 
-/** Trailhead Lookout: a wooden watchtower on four legs with a railed deck, a ladder and a green flag. */
+const FOOTINGS: Xf[] = SIGNS.map(([sx, sz]) => ({ p: [sx * 0.875, 0.14, sz * 0.875] }));
+
+/** Trailhead Lookout: a chunky wooden watchtower on stone footings, with a railed deck, a shingled hip roof, a ladder and a green flag. */
 export function TrailheadLookout({ def }: { def: BuildingDef }) {
   return (
     <group>
-      <Many items={LEGS} color={C.wood}>
-        <boxGeometry args={[0.17, DECK, 0.17]} />
+      <Many items={FOOTINGS} color={C.baseStone} surface="stone">
+        <BevelGeo args={[0.3, 0.28, 0.3]} r={0.05} />
       </Many>
-      <Many items={BRACES} color={C.woodDark}>
-        <boxGeometry args={[0.08, Math.hypot(1.7, 2.2), 0.06]} />
+      <Many items={LEGS} color={C.wood} surface="planks">
+        <BevelGeo args={[0.2, DECK, 0.2]} r={0.04} />
       </Many>
-      <Many items={GIRTH} color={C.woodDark}>
-        <boxGeometry args={[1.8, 0.1, 0.08]} />
+      <Many items={BRACES} color={C.woodDark} surface="planks">
+        <boxGeometry args={[0.09, Math.hypot(1.7, 2.2), 0.07]} />
+      </Many>
+      <Many items={GIRTH} color={C.woodDark} surface="planks">
+        <BevelGeo args={[1.8, 0.12, 0.1]} r={0.03} />
       </Many>
 
       {/* Deck, railing and roof */}
-      <Box size={[2, 0.16, 2]} position={[0, DECK, 0]} color={C.plank} />
-      <Box size={[2.1, 0.1, 2.1]} position={[0, DECK - 0.12, 0]} color={C.woodDark} />
-      <Many items={ROOF_POSTS} color={C.wood}>
-        <boxGeometry args={[0.1, 1.2, 0.1]} />
+      <Box size={[2, 0.18, 2]} position={[0, DECK, 0]} color={C.plank} surface="planks" bevel={0.05} />
+      <Box size={[2.06, 0.12, 2.06]} position={[0, DECK - 0.13, 0]} color={C.woodDark} surface="planks" bevel={0.04} />
+      <Many items={ROOF_POSTS} color={C.wood} surface="planks">
+        <BevelGeo args={[0.13, 1.2, 0.13]} r={0.03} />
       </Many>
-      <Many items={RAIL_POSTS} color={C.wood}>
-        <boxGeometry args={[0.07, 0.5, 0.07]} />
+      <Many items={RAIL_POSTS} color={C.wood} surface="planks">
+        <BevelGeo args={[0.09, 0.5, 0.09]} r={0.02} />
       </Many>
-      <Many items={RAILS} color={C.woodDark}>
-        <boxGeometry args={[1, 0.07, 0.07]} />
+      <Many items={RAILS} color={C.woodDark} surface="planks">
+        <boxGeometry args={[1, 0.09, 0.09]} />
       </Many>
-      <Cone r={1.46} h={1.0} seg={4} position={[0, DECK + 1.28 + 0.5, 0]} rotation={[0, Math.PI / 4, 0]} color={ROOF} />
-      <Cyl rt={0.035} rb={0.035} h={0.75} seg={5} position={[0, DECK + 2.55, 0]} color={C.woodDark} />
-      <Flag position={[0.03, DECK + 2.72, 0]} color={GREEN} w={0.58} h={0.32} phase={phaseOf(def.id)} />
+      <ConeRoof r={1.46} h={1.15} seg={4} position={[0, DECK + 1.26, 0]} color={ROOF} />
+      <Ball r={0.1} position={[0, DECK + 1.26 + 1.16, 0]} color={C.gold} surface="plain" />
+      <Cyl rt={0.035} rb={0.035} h={0.62} seg={5} position={[0, DECK + 2.6, 0]} color={C.woodDark} surface="planks" />
+      <Flag position={[0.03, DECK + 2.74, 0]} color={GREEN} w={0.58} h={0.32} phase={phaseOf(def.id)} surface="plain" />
+      <Lanterns items={[{ p: [0.6, DECK + 1.0, 0.88] }]} />
 
       {/* Telescope on the deck */}
-      <group position={[0.45, DECK + 0.08, -0.45]}>
-        <Cyl rt={0.03} rb={0.05} h={0.5} seg={5} position={[0, 0.25, 0]} color={C.woodDark} />
-        <Cyl rt={0.05} rb={0.08} h={0.55} seg={8} position={[0.1, 0.56, -0.1]} rotation={[-1.0, 0, -0.5]} color={C.gold} />
+      <group position={[0.45, DECK + 0.09, -0.45]}>
+        <Cyl rt={0.03} rb={0.05} h={0.5} seg={6} position={[0, 0.25, 0]} color={C.woodDark} surface="planks" />
+        <Cyl rt={0.05} rb={0.08} h={0.55} seg={10} position={[0.1, 0.56, -0.1]} rotation={[-1.0, 0, -0.5]} color={C.gold} surface="plain" />
       </group>
 
       {/* Ladder */}
-      <Many items={LADDER_RAILS} color={C.wood}>
-        <boxGeometry args={[0.06, Math.hypot(DECK + 0.1, 0.35), 0.06]} />
+      <Many items={LADDER_RAILS} color={C.wood} surface="planks">
+        <boxGeometry args={[0.07, Math.hypot(DECK + 0.1, 0.35), 0.07]} />
       </Many>
-      <Many items={RUNGS} color={C.plank}>
-        <boxGeometry args={[0.44, 0.05, 0.05]} />
+      <Many items={RUNGS} color={C.plank} surface="planks">
+        <boxGeometry args={[0.44, 0.06, 0.06]} />
       </Many>
 
-      {/* Trail signpost */}
+      {/* Trail signpost, and supplies stacked under the deck */}
       <group position={[-0.85, 0, 0.72]}>
-        <Cyl rt={0.04} rb={0.05} h={1.0} seg={6} position={[0, 0.5, 0]} color={C.woodDark} />
-        <Box size={[0.5, 0.13, 0.04]} position={[0.16, 0.82, 0]} rotation={[0, 0.3, 0]} color={C.plank} />
-        <Box size={[0.45, 0.13, 0.04]} position={[-0.12, 0.6, 0.03]} rotation={[0, -0.5, 0]} color={GREEN} />
+        <Cyl rt={0.045} rb={0.055} h={1.0} seg={6} position={[0, 0.5, 0]} color={C.woodDark} surface="planks" />
+        <Box size={[0.5, 0.14, 0.05]} position={[0.16, 0.82, 0]} rotation={[0, 0.3, 0]} color={C.plank} surface="planks" bevel={0.02} />
+        <Box size={[0.45, 0.14, 0.05]} position={[-0.12, 0.6, 0.03]} rotation={[0, -0.5, 0]} color={GREEN} surface="plain" bevel={0.02} />
       </group>
+      <Crates items={[{ p: [0.25, 0, -0.2], r: [0, 0.4, 0] }, { p: [0.27, 0.46, -0.2], r: [0, 0.1, 0], s: 0.7 }]} />
     </group>
   );
 }

@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { BuildingDef } from '../../village';
-import { C, toon } from '../materials';
-import { Box, Cyl, Many, phaseOf, Spin, type Xf } from '../parts';
+import { C, painted } from '../materials';
+import { BevelGeo, Box, Cyl, Many, phaseOf, Spin, type Xf } from '../parts';
 
 const CAP = 2.75; // top of the pillar's capital
 const SHINE = '#8a6420'; // warm emissive lift so the gold reads as polished
@@ -76,7 +76,7 @@ function Stars({ geo, phase }: { geo: THREE.BufferGeometry; phase: number }) {
         const a = (i / 3) * Math.PI * 2;
         return (
           <group key={i} position={[Math.sin(a) * 0.95, 0, Math.cos(a) * 0.95]}>
-            <mesh ref={(m) => (stars.current[i] = m)} geometry={geo} castShadow material={toon(C.gold, SHINE)} />
+            <mesh ref={(m) => (stars.current[i] = m)} geometry={geo} castShadow material={painted('plain', C.gold, SHINE)} />
           </group>
         );
       })}
@@ -84,36 +84,54 @@ function Stars({ geo, phase }: { geo: THREE.BufferGeometry; phase: number }) {
   );
 }
 
-/** Trophy Monument: stepped plinths, a marble pillar and a slowly turning gold cup with orbiting stars. */
+// A little brazier on each corner of the lowest step.
+const BRAZIERS: Xf[] = [-1, 1].flatMap((sx) => [-1, 1].map((sz): Xf => ({ p: [sx * 0.97, 0.3, sz * 0.97] })));
+const at = (y: number): Xf[] => BRAZIERS.map(({ p }) => ({ p: [p[0], y, p[2]] }));
+const BRAZIER_POSTS = at(0.3 + 0.2);
+const BRAZIER_BOWLS = at(0.3 + 0.46);
+const FLAMES = at(0.3 + 0.6);
+
+/** Trophy Monument: chunky stepped plinths with corner braziers, a marble pillar and a slowly turning gold cup with orbiting stars. */
 export function TrophyMonument({ def }: { def: BuildingDef }) {
   const { cup, star } = useTrophyGeometry();
-  const gold = toon(C.gold, SHINE);
+  const gold = painted('plain', C.gold, SHINE);
   return (
     <group>
       {/* Plinths */}
-      <Box size={[2.2, 0.3, 2.2]} position={[0, 0.15, 0]} color={C.stoneDark} />
-      <Box size={[1.7, 0.3, 1.7]} position={[0, 0.45, 0]} color={C.stone} />
-      <Box size={[1.25, 0.3, 1.25]} position={[0, 0.75, 0]} color={C.marble} />
-      <Many items={POST_CAPS} color={C.gold}>
-        <sphereGeometry args={[0.08, 8, 6]} />
+      <Box size={[2.24, 0.3, 2.24]} position={[0, 0.15, 0]} color={C.baseStone} surface="stone" bevel={0.08} />
+      <Box size={[1.72, 0.3, 1.72]} position={[0, 0.45, 0]} color={C.wallStone} surface="stone" bevel={0.07} />
+      <Box size={[1.28, 0.3, 1.28]} position={[0, 0.75, 0]} color={C.marble} surface="stone" bevel={0.06} />
+      <Many items={POST_CAPS} color={C.gold} surface="plain">
+        <sphereGeometry args={[0.08, 10, 8]} />
+      </Many>
+
+      {/* Corner braziers */}
+      <Many items={BRAZIER_POSTS} color={C.wallStone} surface="stone">
+        <BevelGeo args={[0.2, 0.4, 0.2]} r={0.04} />
+      </Many>
+      <Many items={BRAZIER_BOWLS} color={C.gold} surface="plain">
+        <cylinderGeometry args={[0.16, 0.08, 0.12, 10]} />
+      </Many>
+      <Many items={FLAMES} color={C.ember} emissive={C.ember} surface="plain" shadow={false}>
+        <coneGeometry args={[0.09, 0.2, 6]} />
       </Many>
 
       {/* Pillar */}
-      <Cyl rt={0.5} rb={0.52} h={0.15} seg={12} position={[0, 0.975, 0]} color={C.marble} />
-      <Cyl rt={0.34} rb={0.4} h={1.42} seg={12} position={[0, 1.05 + 0.71, 0]} color={C.marble} />
-      <Cyl rt={0.4} rb={0.4} h={0.14} seg={12} position={[0, 2.42, 0]} color={C.sfBlue} />
-      <Box size={[0.95, 0.24, 0.95]} position={[0, CAP - 0.12, 0]} color={C.marble} />
-      <Box size={[0.32, 0.24, 0.04]} position={[0, 1.55, 0.385]} rotation={[-0.04, 0, 0]} color={C.gold} shadow={false} />
+      <Cyl rt={0.5} rb={0.54} h={0.16} seg={16} position={[0, 0.98, 0]} color={C.marble} surface="stone" />
+      <Cyl rt={0.34} rb={0.4} h={1.42} seg={16} position={[0, 1.05 + 0.71, 0]} color={C.marble} surface="plaster" />
+      <Cyl rt={0.42} rb={0.42} h={0.16} seg={16} position={[0, 2.42, 0]} color={C.sfBlue} surface="plain" />
+      <Box size={[0.98, 0.26, 0.98]} position={[0, CAP - 0.13, 0]} color={C.marble} surface="stone" bevel={0.06} />
+      <Box size={[0.34, 0.26, 0.05]} position={[0, 1.55, 0.385]} rotation={[-0.04, 0, 0]} color={C.gold} surface="plain" bevel={0.015} shadow={false} />
 
       {/* Trophy */}
       <Spin speed={0.5}>
         <group position={[0, CAP, 0]}>
-          <Box size={[0.56, 0.18, 0.56]} position={[0, 0.09, 0]} color={C.woodDark} />
-          <group position={[0, 0.18, 0]}>
+          <Box size={[0.58, 0.2, 0.58]} position={[0, 0.1, 0]} color={C.woodDark} surface="planks" bevel={0.04} />
+          <group position={[0, 0.2, 0]}>
             <mesh geometry={cup} castShadow receiveShadow material={gold} />
             {[-1, 1].map((sx) => (
               <mesh key={sx} position={[sx * 0.42, 0.84, 0]} rotation={[0, 0, -sx * (Math.PI / 2)]} castShadow material={gold}>
-                <torusGeometry args={[0.2, 0.05, 6, 12, Math.PI]} />
+                <torusGeometry args={[0.2, 0.055, 8, 14, Math.PI]} />
               </mesh>
             ))}
           </group>

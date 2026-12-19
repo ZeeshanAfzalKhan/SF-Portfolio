@@ -1,91 +1,140 @@
 import type { BuildingDef } from '../../village';
 import { C } from '../materials';
-import { Banner, Box, Many, SlabRoof, Windows, type Win, type Xf } from '../parts';
+import { Banners, Barrels, BevelGeo, Box, Crates, Lanterns, Many, SlabRoof, Windows, type Win, type Xf } from '../parts';
 
-// The hall sits towards the back of its base, leaving a porch strip at the front.
-const HZ = -0.2;
-const FRONT = HZ + 1.2;
-const BACK = HZ - 1.2;
-const WALL_Y = 0.4 + 0.9;
+// The hall sits towards the back of its plinth, leaving a porch strip at the front.
+const HZ = -0.15;
+const HW = 2.0; // half-width of the stone ground floor
+const HD = 1.2; // half-depth of the stone ground floor
+const FRONT = HZ + HD;
+const BACK = HZ - HD;
+const PLINTH = 0.42;
+const FLOOR2 = 1.45; // top of the stone storey
+const EAVE = 2.5; // top of the timber storey
+const JETTY = 0.1; // the timber storey overhangs the stone one
 
-const POSTS: Xf[] = [
-  ...[-2, 2].flatMap((x): Xf[] => [{ p: [x, WALL_Y, FRONT] }, { p: [x, WALL_Y, BACK] }]),
-  ...[-0.62, 0.62].flatMap((x): Xf[] => [{ p: [x, WALL_Y, FRONT + 0.02] }, { p: [x, WALL_Y, BACK - 0.02] }]),
-  { p: [2.02, WALL_Y, HZ] },
-  { p: [-2.02, WALL_Y, HZ] },
+// Pale corner stones up the four corners of the stone storey.
+const QUOINS: Xf[] = [-1, 1].flatMap((sx) =>
+  [-1, 1].flatMap((sz) =>
+    [0, 1].map((i): Xf => ({
+      p: [sx * (HW - 0.12), PLINTH + 0.26 + i * 0.52, HZ + sz * (HD - 0.12)],
+      s: i % 2 ? [0.3, 0.46, 0.3] : [0.34, 0.46, 0.34],
+    })),
+  ),
+);
+
+// Timber frame on the upper storey: corner and mid posts, sill and head beams, and braces.
+const UW = HW + JETTY;
+const UD = HD + JETTY;
+const MID = (FLOOR2 + EAVE) / 2;
+const FRAME: Xf[] = [
+  ...[-1, 1].flatMap((sx) => [-1, 1].map((sz): Xf => ({ p: [sx * UW, MID, HZ + sz * UD], s: [0.18, EAVE - FLOOR2, 0.18] }))),
+  ...[-0.68, 0.68].flatMap((x): Xf[] => [
+    { p: [x, MID, HZ + UD + 0.02], s: [0.14, EAVE - FLOOR2, 0.1] },
+    { p: [x, MID, HZ - UD - 0.02], s: [0.14, EAVE - FLOOR2, 0.1] },
+  ]),
+  ...[FLOOR2 + 0.06, EAVE - 0.06].flatMap((y): Xf[] => [
+    { p: [0, y, HZ + UD + 0.03], s: [UW * 2 + 0.1, 0.16, 0.14] },
+    { p: [0, y, HZ - UD - 0.03], s: [UW * 2 + 0.1, 0.16, 0.14] },
+    { p: [UW + 0.03, y, HZ], s: [0.14, 0.16, UD * 2 + 0.1] },
+    { p: [-UW - 0.03, y, HZ], s: [0.14, 0.16, UD * 2 + 0.1] },
+  ]),
+  // Diagonal braces in the end bays, front and back.
+  ...[-1, 1].flatMap((sx) =>
+    [1, -1].map((sz): Xf => ({ p: [sx * 1.4, MID, HZ + sz * (UD + 0.02)], r: [0, 0, sx * 0.75], s: [0.1, 1.15, 0.08] })),
+  ),
 ];
-
-const BEAMS: Xf[] = [
-  { p: [0, 2.12, FRONT + 0.03], s: [4.1, 0.16, 0.1] },
-  { p: [0, 2.12, BACK - 0.03], s: [4.1, 0.16, 0.1] },
-  { p: [0, 0.5, BACK - 0.03], s: [4.1, 0.14, 0.1] },
-  { p: [2.03, 2.12, HZ], s: [0.1, 0.16, 2.5] },
-  { p: [-2.03, 2.12, HZ], s: [0.1, 0.16, 2.5] },
-  { p: [0, 1.32, BACK - 0.03], s: [4.1, 0.1, 0.08] },
-];
-
-const PILLARS: Xf[] = [-1.72, -0.62, 0.62, 1.72].map((x) => ({ p: [x, 0.4 + 0.9, 1.22] }));
 
 const WINDOWS: Win[] = [
-  ...[-1.32, 1.32].map((x): Win => ({ p: [x, 1.7, BACK - 0.02], ry: Math.PI, w: 0.38, h: 0.42 })),
-  ...[-1.32, 1.32].map((x): Win => ({ p: [x, 0.92, BACK - 0.02], ry: Math.PI, w: 0.38, h: 0.34 })),
-  { p: [0, 1.32, BACK - 0.02], ry: Math.PI, w: 0.42, h: 0.62 },
-  { p: [2.02, 1.3, HZ - 0.6], ry: Math.PI / 2, w: 0.34, h: 0.5 },
-  { p: [2.02, 1.3, HZ + 0.6], ry: Math.PI / 2, w: 0.34, h: 0.5 },
-  { p: [-2.02, 1.3, HZ - 0.6], ry: -Math.PI / 2, w: 0.34, h: 0.5 },
-  { p: [-2.02, 1.3, HZ + 0.6], ry: -Math.PI / 2, w: 0.34, h: 0.5 },
-  { p: [2.02, 2.55, HZ], ry: Math.PI / 2, w: 0.34, h: 0.34 },
-  { p: [-2.02, 2.55, HZ], ry: -Math.PI / 2, w: 0.34, h: 0.34 },
+  // Upper storey: three across the front and back, two on each end.
+  ...[-1.05, 0, 1.05].flatMap((x): Win[] => [
+    { p: [x, 1.98, HZ + UD], w: 0.36, h: 0.46 },
+    { p: [x, 1.98, HZ - UD], ry: Math.PI, w: 0.36, h: 0.46 },
+  ]),
+  ...[-0.55, 0.55].flatMap((z): Win[] => [
+    { p: [UW, 1.98, HZ + z], ry: Math.PI / 2, w: 0.34, h: 0.44 },
+    { p: [-UW, 1.98, HZ + z], ry: -Math.PI / 2, w: 0.34, h: 0.44 },
+  ]),
 ];
+const STONE_WINDOWS: Win[] = [
+  ...[-1.25, 1.25].map((x): Win => ({ p: [x, 0.98, FRONT], w: 0.4, h: 0.42 })),
+  ...[-1.25, 0, 1.25].map((x): Win => ({ p: [x, 0.98, BACK], ry: Math.PI, w: 0.36, h: 0.38 })),
+  { p: [HW, 0.98, HZ], ry: Math.PI / 2, w: 0.36, h: 0.38 },
+  { p: [-HW, 0.98, HZ], ry: -Math.PI / 2, w: 0.36, h: 0.38 },
+];
+
+// One set of wooden frames for both storeys keeps all the windows to two draw calls.
+const ALL_WINDOWS = [...WINDOWS, ...STONE_WINDOWS];
+
+const BANNERS = [
+  { p: [-1.72, EAVE - 0.1, HZ + UD + 0.12] as [number, number, number], color: C.sfBlue, w: 0.42, h: 1.05 },
+  { p: [1.72, EAVE - 0.1, HZ + UD + 0.12] as [number, number, number], color: C.teal, w: 0.42, h: 1.05 },
+];
+const DOOR_BANDS: Xf[] = [0.3, 0.72].map((y) => ({ p: [0, PLINTH + y, FRONT + 0.1] }));
+
+// Chimney stack and its paler cap.
+const CHIMNEY: Xf[] = [
+  { p: [1.2, EAVE + 0.9, HZ - 0.55], s: [0.5, 1.4, 0.5] },
+  { p: [1.2, EAVE + 1.62, HZ - 0.55], s: [0.62, 0.14, 0.62] },
+];
+const CHIMNEY_TONES = [C.baseStone, C.wallStone];
 
 const BOARD_POSTS: Xf[] = [{ p: [-0.36, 0.45, 0] }, { p: [0.36, 0.45, 0] }];
-
 const NOTES: Xf[] = [
-  { p: [-0.18, 0.1, 0.04], r: [0, 0, 0.08], s: [0.2, 0.24, 0.02] },
-  { p: [0.14, 0.12, 0.04], r: [0, 0, -0.1], s: [0.22, 0.18, 0.02] },
-  { p: [0.02, -0.14, 0.04], r: [0, 0, 0.05], s: [0.26, 0.16, 0.02] },
+  { p: [-0.18, 0.1, 0.05], r: [0, 0, 0.08], s: [0.2, 0.24, 0.02] },
+  { p: [0.14, 0.12, 0.05], r: [0, 0, -0.1], s: [0.22, 0.18, 0.02] },
+  { p: [0.02, -0.14, 0.05], r: [0, 0, 0.05], s: [0.26, 0.16, 0.02] },
 ];
 
-/** Guild Hall: a long timber-framed hall with a navy roof, a pillared porch and two banners. */
+/** Guild Hall: a stone ground floor under a jettied timber-framed storey and a big navy roof, with banners, lanterns and a job board. */
 export function GuildHall(_: { def: BuildingDef }) {
   return (
     <group>
-      {/* 4.38 × 2.78 rather than 4.4 × 2.8 so the corners stay inside the 2.6 footprint */}
-      <Box size={[4.38, 0.4, 2.78]} position={[0, 0.2, 0]} color={C.stoneDark} />
-      <Box size={[4, 1.8, 2.4]} position={[0, WALL_Y, HZ]} color={C.plaster} />
-      <Many items={POSTS} color={C.woodDark}>
-        <boxGeometry args={[0.16, 1.8, 0.16]} />
-      </Many>
-      <Many items={BEAMS} color={C.woodDark}>
-        <boxGeometry />
-      </Many>
-      <SlabRoof w={2.62} h={1.2} d={4.16} inner={2.4} innerD={4} color={C.roofNavy} wall={C.plaster} position={[0, 2.2, HZ + 0.08]} rotation={[0, Math.PI / 2, 0]} />
+      <Box size={[4.62, PLINTH, 3.0]} position={[0, PLINTH / 2, 0.02]} color={C.baseStone} surface="stone" bevel={0.1} />
 
-      {/* Porch */}
-      <Many items={PILLARS} color={C.wood}>
-        <cylinderGeometry args={[0.09, 0.11, 1.8, 8]} />
+      {/* Stone storey with corner stones */}
+      <Box size={[HW * 2, FLOOR2 - PLINTH, HD * 2]} position={[0, (FLOOR2 + PLINTH) / 2, HZ]} color={C.wallStone} surface="stone" bevel={0.06} />
+      <Many items={QUOINS} color="#f3ecdf" surface="stone">
+        <BevelGeo args={[1, 1, 1]} r={0.08} />
       </Many>
-      <Box size={[0.82, 1.25, 0.08]} position={[0, 0.4 + 0.625, FRONT + 0.04]} color={C.woodDark} />
-      <Box size={[0.03, 1.25, 0.02]} position={[0, 0.4 + 0.625, FRONT + 0.09]} color={C.wood} shadow={false} />
-      <Box size={[1.1, 0.3, 0.06]} position={[0, 1.86, FRONT + 0.06]} color={C.plank} />
-      <Box size={[0.8, 0.08, 0.02]} position={[0, 1.86, FRONT + 0.1]} color={C.teal} shadow={false} />
-      <Banner position={[-1.17, 2.02, FRONT + 0.03]} color={C.sfBlue} w={0.42} h={1.0} />
-      <Banner position={[1.17, 2.02, FRONT + 0.03]} color={C.teal} w={0.42} h={1.0} />
 
-      <Windows items={WINDOWS} />
+      {/* Jettied timber storey */}
+      <Box size={[UW * 2, EAVE - FLOOR2, UD * 2]} position={[0, MID, HZ]} color={C.plaster} surface="plaster" />
+      <Many items={FRAME} color={C.woodDark} surface="planks">
+        <BevelGeo args={[1, 1, 1]} r={0.1} />
+      </Many>
+      <SlabRoof h={1.45} inner={UD * 2} innerD={UW * 2} color={C.roofNavy} wall={C.plaster} t={0.24} position={[0, EAVE, HZ]} rotation={[0, Math.PI / 2, 0]} />
+
+      {/* Door under a little shingled porch roof */}
+      <Box size={[0.92, 0.12, 0.1]} position={[0, PLINTH + 1.02, FRONT + 0.06]} color={C.baseStone} surface="stone" bevel={0.03} />
+      <Box size={[0.76, 0.96, 0.1]} position={[0, PLINTH + 0.48, FRONT + 0.04]} color={C.wood} surface="planks" bevel={0.02} />
+      <Many items={DOOR_BANDS} color={C.iron} surface="plain" shadow={false}>
+        <boxGeometry args={[0.8, 0.06, 0.04]} />
+      </Many>
+      <Box size={[1.3, 0.12, 0.6]} position={[0, FLOOR2 + 0.02, FRONT + 0.36]} rotation={[0.32, 0, 0]} color={C.roofNavy} surface="shingles" bevel={0.04} />
+      <Box size={[1.0, 0.3, 0.07]} position={[0, FLOOR2 + 0.32, HZ + UD + 0.12]} color={C.plank} surface="planks" bevel={0.02} />
+      <Box size={[0.72, 0.08, 0.02]} position={[0, FLOOR2 + 0.32, HZ + UD + 0.16]} color={C.gold} surface="plain" shadow={false} />
+      <Lanterns items={[{ p: [-0.62, PLINTH + 0.95, FRONT + 0.1] }, { p: [0.62, PLINTH + 0.95, FRONT + 0.1] }]} />
+
+      <Banners items={BANNERS} />
+
+      <Windows items={ALL_WINDOWS} />
 
       {/* Chimney */}
-      <Box size={[0.42, 1.0, 0.42]} position={[1.3, 3.05, HZ - 0.6]} color={C.stoneDark} />
-      <Box size={[0.52, 0.12, 0.52]} position={[1.3, 3.6, HZ - 0.6]} color={C.stone} />
+      <Many items={CHIMNEY} colors={CHIMNEY_TONES} color={C.white} surface="stone">
+        <BevelGeo args={[1, 1, 1]} r={0.1} />
+      </Many>
 
-      {/* Job board by the porch */}
-      <group position={[-1.55, 0, 1.45]} rotation={[0, 0.35, 0]}>
-        <Many items={BOARD_POSTS} color={C.woodDark}>
-          <boxGeometry args={[0.08, 0.9, 0.08]} />
+      {/* Supplies and a job board by the porch */}
+      <Barrels items={[{ p: [1.55, PLINTH, 1.2] }, { p: [1.95, PLINTH, 1.12], s: 0.85 }]} />
+      <Crates items={[{ p: [1.25, PLINTH, 1.25], r: [0, 0.4, 0], s: 0.8 }]} />
+      <group position={[-1.6, PLINTH, 1.22]} rotation={[0, 0.3, 0]}>
+        <Many items={BOARD_POSTS} color={C.woodDark} surface="planks">
+          <BevelGeo args={[0.09, 0.9, 0.09]} r={0.02} />
         </Many>
         <group position={[0, 0.72, 0.02]}>
-          <Box size={[0.8, 0.5, 0.06]} color={C.plank} />
-          <Many items={NOTES} color="#fff8e8" shadow={false}>
+          <Box size={[0.82, 0.52, 0.07]} color={C.plank} surface="planks" bevel={0.02} />
+          <Many items={NOTES} color="#fff8e8" surface="plain" shadow={false}>
             <boxGeometry />
           </Many>
         </group>
