@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { C, rng, toon, toonUnique } from './materials';
 import type { V3 } from './parts';
+import { useBurst } from './useBurst';
 
 const dummy = new THREE.Object3D();
 
@@ -91,22 +92,6 @@ export function Embers({
       <octahedronGeometry args={[1, 0]} />
     </instancedMesh>
   );
-}
-
-/**
- * Runs a one-shot effect each time `trigger` changes to a new non-zero value
- * (the value it mounts with does not fire). Renders nothing while idle.
- */
-function useBurst(trigger: number) {
-  const [burst, setBurst] = useState(0);
-  const last = useRef(trigger);
-  useEffect(() => {
-    if (trigger !== last.current && trigger !== 0) setBurst(trigger);
-    last.current = trigger;
-  }, [trigger]);
-  // Only clears the burst that finished, never a newer one that started meanwhile.
-  const done = (b: number) => setBurst((cur) => (cur === b ? 0 : cur));
-  return [burst, done] as const;
 }
 
 const SPARK_COUNT = 14;

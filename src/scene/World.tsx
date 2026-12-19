@@ -4,10 +4,11 @@ import { Island } from './Island';
 import { Nature } from './Nature';
 import { Decor } from './Decor';
 import { Clouds } from './Clouds';
+import { Buildings } from './Building';
 
 const SKY = '#9fdcff';
 
-/** Everything inside the Canvas: sky, lights, the island and its surroundings. */
+/** Everything inside the Canvas: sky, lights, the island, its buildings and its surroundings. */
 export function World() {
   return (
     <>
@@ -44,6 +45,7 @@ export function World() {
       <Island />
       <Nature />
       <Decor />
+      <Buildings />
       <Clouds />
       {/* Placeholder controls; the camera rig task owns the final settings. */}
       <MapControls makeDefault />
