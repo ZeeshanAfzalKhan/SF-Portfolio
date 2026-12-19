@@ -48,8 +48,32 @@ describe('LabelButton', () => {
   test('shows the gold active state while hovered or selected', () => {
     render(<LabelButton def={forge} />);
     const btn = screen.getByRole('button');
+    expect(btn.classList.contains('building-label')).toBe(true);
     expect(btn.className).not.toContain('is-active');
     act(() => store.set({ selected: 'forge' }));
     expect(btn.className).toContain('is-active');
+  });
+
+  // drei's Html sits inside the R3F event-source element; events from the label
+  // must not bubble up to it, or R3F raycasts at the wrong point.
+  test('pointer and click events from the label do not bubble out of it', () => {
+    render(<LabelButton def={forge} />);
+    const btn = screen.getByRole('button');
+    const types = ['pointermove', 'pointerdown', 'pointerup', 'click', 'dblclick', 'contextmenu'] as const;
+    const heard: string[] = [];
+    const listen = (e: Event) => heard.push(e.type);
+    types.forEach((t) => document.body.addEventListener(t, listen));
+    try {
+      fireEvent.pointerMove(btn);
+      fireEvent.pointerDown(btn);
+      fireEvent.pointerUp(btn);
+      fireEvent.click(btn);
+      fireEvent.doubleClick(btn);
+      fireEvent.contextMenu(btn);
+    } finally {
+      types.forEach((t) => document.body.removeEventListener(t, listen));
+    }
+    expect(heard).toEqual([]);
+    expect(store.get().selected).toBe('forge');
   });
 });

@@ -1,4 +1,5 @@
-// Pure animation curves for the buildings (no three.js, no React).
+// Pure animation curves and rules for the buildings (no three.js, no React).
+import { isClick } from '../camera';
 
 /** Bounces to rest at 1, like a ball dropped on the ground. */
 export function easeOutBounce(t: number): number {
@@ -33,6 +34,18 @@ export function dropPose(tSinceStart: number): Pose {
   return { y: DROP_HEIGHT * (1 - easeOutBounce(k)), scale: 0.3 + 0.7 * easeOutBack(k), landed: false };
 }
 
+/** The longest step the intro clock takes in one frame, so a long frame (a shader-compile stall) pauses the intro rather than skipping it. */
+export const INTRO_MAX_STEP = 1 / 30;
+
+/**
+ * One frame of the intro clock: unset (null) until the village starts, 0 on the
+ * first started frame, then the frame time added, capped at INTRO_MAX_STEP.
+ */
+export function advanceIntro(prev: number | null, started: boolean, dt: number): number | null {
+  if (!started) return null;
+  return prev === null ? 0 : prev + Math.min(dt, INTRO_MAX_STEP);
+}
+
 /** Seconds after the start before building number `order` begins to drop. */
 export const introDelay = (order: number): number => 0.3 + order * 0.12;
 
@@ -60,4 +73,13 @@ export function squash(tSinceClick: number, amount = 1): { sx: number; sy: numbe
   const k = tSinceClick / SQUASH_TIME;
   const d = 0.22 * amount * (1 - k) * (1 - k) * Math.cos(tSinceClick * Math.PI * 2 * 1.8);
   return { sx: 1 + d * 0.6, sy: 1 - d };
+}
+
+/**
+ * What a click on a building does: a click (not a drag) on a landed building
+ * selects it, with a squash and sparkles unless the visitor prefers reduced motion.
+ */
+export function clickResponse(deltaPx: number, landed: boolean, reduced: boolean) {
+  const select = landed && isClick(deltaPx);
+  return { select, squash: select && !reduced, sparkles: select && !reduced };
 }

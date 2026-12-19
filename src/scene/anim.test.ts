@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { DROP_TIME, buildingPose, dropPose, easeOutBack, easeOutBounce, introDelay, landedCount, squash } from './anim';
+import { DROP_TIME, INTRO_MAX_STEP, advanceIntro, buildingPose, clickResponse, dropPose, easeOutBack, easeOutBounce, introDelay, landedCount, squash } from './anim';
 
 test('dropPose', () => {
   expect(dropPose(-0.1)).toMatchObject({ scale: 0, landed: false });
@@ -42,5 +42,38 @@ describe('intro timing', () => {
   test('a landing squash is smaller than a click squash', () => {
     expect(squash(0.05, 0.5).sy).toBeGreaterThan(squash(0.05).sy);
     expect(squash(0.05, 0.5).sy).toBeLessThan(1);
+  });
+});
+
+describe('intro clock', () => {
+  test('stays unset until the village starts, and resets if it stops', () => {
+    expect(advanceIntro(null, false, 0.016)).toBeNull();
+    expect(advanceIntro(1.2, false, 0.016)).toBeNull();
+  });
+
+  test('starts at 0 on the first started frame, whatever that frame took', () => {
+    expect(advanceIntro(null, true, 5)).toBe(0);
+  });
+
+  test('advances by the frame time, capped so a stall pauses the intro instead of skipping it', () => {
+    expect(advanceIntro(0, true, 0.016)).toBeCloseTo(0.016);
+    expect(advanceIntro(0.5, true, 5)).toBeCloseTo(0.5 + INTRO_MAX_STEP);
+    expect(INTRO_MAX_STEP).toBeCloseTo(1 / 30);
+  });
+});
+
+describe('clickResponse', () => {
+  test('a click on a landed building selects it, squashes and sparkles', () => {
+    expect(clickResponse(0, true, false)).toEqual({ select: true, squash: true, sparkles: true });
+  });
+
+  test('with reduced motion it still selects, with no squash and no sparkles', () => {
+    expect(clickResponse(0, true, true)).toEqual({ select: true, squash: false, sparkles: false });
+  });
+
+  test('a drag, or a building still in the air, does nothing', () => {
+    const none = { select: false, squash: false, sparkles: false };
+    expect(clickResponse(7, true, false)).toEqual(none);
+    expect(clickResponse(0, false, false)).toEqual(none);
   });
 });

@@ -1,3 +1,4 @@
+import type { SyntheticEvent } from 'react';
 import { Html } from '@react-three/drei';
 import { store, useStore } from '../store';
 import type { BuildingDef, BuildingKind } from '../village';
@@ -12,6 +13,14 @@ function unhover(id: string) {
   if (store.get().hovered === id) store.set({ hovered: null });
 }
 
+/**
+ * drei's Html mounts the label inside R3F's event-source element, so a pointer
+ * event that bubbled out of the label would make R3F raycast at the wrong point
+ * (hovering, selecting or deselecting some other building). The label's React
+ * root sits inside that element, so stopping here stops it before R3F hears it.
+ */
+const keep = (e: SyntheticEvent) => e.stopPropagation();
+
 /** The label itself: a real button (name plus tag pill) that selects its building. */
 export function LabelButton({ def }: { def: BuildingDef }) {
   const active = useStore((s) => s.selected === def.id || s.hovered === def.id);
@@ -19,16 +28,24 @@ export function LabelButton({ def }: { def: BuildingDef }) {
   return (
     <button
       type="button"
-      className={active ? 'label is-active' : 'label'}
+      className={active ? 'building-label is-active' : 'building-label'}
       aria-label={`${def.name}, ${def.tag}`}
-      onClick={() => store.set({ selected: def.id })}
+      onClick={(e) => {
+        e.stopPropagation();
+        store.set({ selected: def.id });
+      }}
+      onPointerMove={keep}
+      onPointerDown={keep}
+      onPointerUp={keep}
+      onDoubleClick={keep}
+      onContextMenu={keep}
       onPointerEnter={hover}
       onPointerLeave={() => unhover(def.id)}
       onFocus={hover}
       onBlur={() => unhover(def.id)}
     >
-      <span className="label__name">{def.name}</span>
-      <span className="label__tag">{def.tag}</span>
+      <span className="building-label__name">{def.name}</span>
+      <span className="building-label__tag">{def.tag}</span>
     </button>
   );
 }
