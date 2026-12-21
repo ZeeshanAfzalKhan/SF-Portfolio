@@ -24,7 +24,7 @@ const caseStudies: Project[] = data.achievementAreasForCaseStudies
 
 export const allWork: Project[] = [...projects, ...caseStudies];
 
-/** URL-safe id from a project name: "Memoir – A Daily Journal" -> "memoir-a-daily-journal". */
+/** URL-safe id from a project name: "Memoir: A Daily Journal" -> "memoir-a-daily-journal". */
 export const slugify = (name: string) =>
   name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 

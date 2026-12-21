@@ -1,75 +1,41 @@
-import { motion, useReducedMotion } from 'framer-motion';
-import { Cloud, Code2, Network, Wrench } from 'lucide-react';
 import { integrationSkills, skillGroups } from '../../data/skills';
-import { Badge } from '../ui/Badge';
-import { Card } from '../ui/Card';
+import { OrbitDrawing } from '../ui/OrbitDrawing';
 import { SectionHeading } from '../ui/SectionHeading';
+import { TagList } from '../ui/TagList';
 
-const icons = { salesforce: Cloud, mern: Code2, foundations: Wrench } as const;
-const tones = { salesforce: 'sf', mern: 'mern', foundations: 'default' } as const;
-
-const tagVariants = {
-  hidden: { opacity: 0, y: 6 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.25 } },
-};
+const tone = { salesforce: 'text-sf', mern: 'text-mern', foundations: 'text-text' } as const;
 
 export function Skills() {
-  const reduce = useReducedMotion();
   return (
-    <section id="skills" className="py-24">
-      <div className="container-x">
-        <SectionHeading label="skills" title="The stack" intro="Grouped by platform. Every tag here comes from hands-on work or projects." />
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {skillGroups.map((g, i) => {
-            const Icon = icons[g.id as keyof typeof icons];
-            const tone = tones[g.id as keyof typeof tones];
-            return (
-              <Card key={g.id} delay={i * 0.1}>
-                <div className="flex items-center gap-3">
-                  <span className="rounded-md border border-line/10 p-2">
-                    <Icon size={18} className={tone === 'sf' ? 'text-sf' : tone === 'mern' ? 'text-mern' : 'text-muted'} />
-                  </span>
-                  <h3 className="text-lg font-semibold">{g.title}</h3>
-                </div>
-                <p className="mt-2 text-sm text-muted">{g.description}</p>
-                {/* Tags pop in one after another when the card scrolls into view. */}
-                <motion.ul
-                  className="mt-5 flex flex-wrap gap-2"
-                  initial={reduce ? false : 'hidden'}
-                  whileInView="show"
-                  viewport={{ once: true, margin: '-40px' }}
-                  variants={{ show: { transition: { staggerChildren: 0.03, delayChildren: 0.15 + i * 0.1 } } }}
-                >
-                  {g.skills.map((s) => (
-                    <motion.li key={s} variants={tagVariants}>
-                      <Badge tone={tone}>{s}</Badge>
-                    </motion.li>
-                  ))}
-                </motion.ul>
-              </Card>
-            );
-          })}
-        </div>
+    <section id="skills" className="container-x py-12">
+      <div className="poster">
+        <SectionHeading title="Skills" />
 
-        {/* Integration panel: full width, since each item carries a description. */}
-        <Card className="mt-6" delay={0.2}>
-          <div className="flex items-center gap-3">
-            <span className="rounded-md border border-line/10 p-2">
-              <Network size={18} className="text-sf" />
-            </span>
-            <h3 className="text-lg font-semibold">
-              Cross-Platform <span className="text-gradient">Integration</span>
-            </h3>
+        <div className="poster-body space-y-10">
+          {skillGroups.map((g) => (
+            <div key={g.id}>
+              <h3 className={`text-h3 ${tone[g.id as keyof typeof tone]}`}>{g.title}</h3>
+              <p className="mt-1 text-muted">{g.description}</p>
+              <TagList items={g.skills} className="mt-3" />
+            </div>
+          ))}
+
+          {/* Integration: the drawing sits beside the two skills it names. */}
+          <div>
+            <h3 className="text-h3">Cross-platform integration</h3>
+            <div className="mt-4 grid items-center gap-8 lg:grid-cols-2">
+              <OrbitDrawing top={integrationSkills[0].title} bottom={integrationSkills[1].title} />
+              <dl className="space-y-4">
+                {integrationSkills.map((s) => (
+                  <div key={s.title}>
+                    <dt className="font-bold">{s.title}</dt>
+                    <dd className="mt-1 text-muted">{s.description}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
-          <ul className="mt-5 grid gap-4 md:grid-cols-2">
-            {integrationSkills.map((s) => (
-              <li key={s.title} className="rounded-lg border border-line/10 bg-bg/40 p-4">
-                <p className="font-mono text-sm text-sf">{s.title}</p>
-                <p className="mt-2 text-sm text-muted">{s.description}</p>
-              </li>
-            ))}
-          </ul>
-        </Card>
+        </div>
       </div>
     </section>
   );

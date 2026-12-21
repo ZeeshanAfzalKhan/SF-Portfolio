@@ -1,17 +1,16 @@
-import { ArrowLeft, ExternalLink, Github } from 'lucide-react';
 import { useEffect } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { findProject } from '../../data/projects';
-import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
+import { TagList } from '../ui/TagList';
 
 /** Labelled block; hidden when the value is missing or blank. */
 function Block({ label, value }: { label: string; value?: string }) {
   if (!value?.trim()) return null;
   return (
     <div>
-      <h2 className="mb-2 font-mono text-xs uppercase tracking-wider text-mern">{label}</h2>
-      <p className="leading-relaxed text-muted">{value}</p>
+      <h2 className="text-h3">{label}</h2>
+      <p className="mt-2 max-w-measure text-muted">{value}</p>
     </div>
   );
 }
@@ -33,68 +32,56 @@ export function ProjectDetail() {
   const goBack = () => navigate('/', { state: { scrollTo: 'projects' } });
 
   return (
-    <article className="container-x max-w-4xl animate-fade-up pb-24 pt-28">
-      <button
-        type="button"
-        onClick={goBack}
-        className="-my-2 inline-flex items-center gap-2 py-2 font-mono text-sm text-muted transition-colors hover:text-sf"
-      >
-        <ArrowLeft size={16} /> back to projects
+    <article className="container-x pb-12 pt-8">
+      <button type="button" onClick={goBack} className="-my-2 py-2 text-sm text-sf underline hover:text-text">
+        Back to projects
       </button>
 
-      <header className="mt-8">
-        <Badge tone={p.kind === 'project' ? 'mern' : 'sf'}>{p.kind === 'project' ? 'project' : 'case study'}</Badge>
-        <h1 className="mt-4 text-3xl font-bold sm:text-5xl">{p.name}</h1>
-        {p.context && <p className="mt-2 font-mono text-sm text-sf">{p.context}</p>}
-        <p className="mt-4 text-lg text-muted">{p.description}</p>
-
-        <div className="mt-6 flex flex-wrap gap-3">
-          {p.github && (
-            <Button href={p.github} target="_blank" rel="noreferrer" variant="ghost">
-              <Github size={16} /> GitHub
-            </Button>
-          )}
-          {p.liveDemo && (
-            <Button href={p.liveDemo} target="_blank" rel="noreferrer">
-              <ExternalLink size={16} /> Live demo
-            </Button>
-          )}
+      <header className="poster mt-8">
+        <div className="col-span-12 lg:col-span-9">
+          <p className="text-sm text-muted">{p.kind === 'project' ? 'Personal project' : `Case study, ${p.context}`}</p>
+          <h1 className="mt-2 text-h2 sm:text-h1">{p.name}</h1>
+          <p className="mt-4 max-w-measure">{p.description}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            {p.liveDemo && (
+              <Button href={p.liveDemo} target="_blank" rel="noreferrer">
+                Live demo
+              </Button>
+            )}
+            {p.github && (
+              <Button href={p.github} target="_blank" rel="noreferrer" variant="secondary">
+                GitHub
+              </Button>
+            )}
+          </div>
         </div>
       </header>
 
-      <div className="mt-8 h-px bg-accent opacity-60" aria-hidden />
-
-      <div className="mt-10 grid gap-10 md:grid-cols-3">
-        <div className="space-y-8 md:col-span-2">
-          <Block label="problem" value={p.problem} />
-          <Block label="overview" value={p.overview ?? p.detail ?? p.description} />
+      <div className="poster mt-12">
+        <div className="col-span-12 space-y-10 lg:col-span-8">
+          <Block label="Problem" value={p.problem} />
+          <Block label="Overview" value={p.overview ?? p.detail ?? p.description} />
 
           {p.features && p.features.length > 0 && (
             <div>
-              <h2 className="mb-3 font-mono text-xs uppercase tracking-wider text-mern">key features</h2>
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <h2 className="text-h3">Key features</h2>
+              <dl className="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2">
                 {p.features.map((f) => (
-                  <li key={f.title} className="glass p-4">
-                    <p className="font-medium">{f.title}</p>
-                    <p className="mt-1 text-sm text-muted">{f.description}</p>
-                  </li>
+                  <div key={f.title}>
+                    <dt className="font-bold">{f.title}</dt>
+                    <dd className="mt-1 text-muted">{f.description}</dd>
+                  </div>
                 ))}
-              </ul>
+              </dl>
             </div>
           )}
 
-          <Block label="outcome" value={p.outcome} />
+          <Block label="Result" value={p.outcome} />
         </div>
 
-        <aside>
-          <h2 className="mb-3 font-mono text-xs uppercase tracking-wider text-mern">tech stack</h2>
-          <ul className="flex flex-wrap gap-2">
-            {p.stack.map((s) => (
-              <li key={s}>
-                <Badge tone="sf">{s}</Badge>
-              </li>
-            ))}
-          </ul>
+        <aside className="col-span-12 lg:col-span-3 lg:col-start-10">
+          <h2 className="text-h3">Stack</h2>
+          <TagList items={p.stack} className="mt-3" />
         </aside>
       </div>
     </article>

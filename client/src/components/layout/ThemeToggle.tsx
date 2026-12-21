@@ -1,6 +1,6 @@
-import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
 
+/** Plain text button. Dark is the default; the owner asked for a light mode toggle. */
 export function ThemeToggle() {
   const { theme, toggle } = useTheme();
   const next = theme === 'dark' ? 'light' : 'dark';
@@ -9,9 +9,9 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={`Switch to ${next} theme`}
-      className="rounded-md border border-line/15 p-2 text-muted transition-colors hover:border-sf/60 hover:text-sf"
+      className="rounded-control px-3 py-2 text-sm text-muted hover:text-text"
     >
-      {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+      {next === 'light' ? 'Light' : 'Dark'}
     </button>
   );
 }

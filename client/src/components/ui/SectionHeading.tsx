@@ -1,24 +1,8 @@
-import { motion, useReducedMotion } from 'framer-motion';
-import { useScrollReveal } from '../../hooks/useScrollReveal';
-
-/** Section title with a small eyebrow label and gradient divider. */
-export function SectionHeading({ label, title, intro }: { label: string; title: string; intro?: string }) {
-  const reveal = useScrollReveal();
-  const reduce = useReducedMotion();
+/** Section title in the three-column title slot of the poster grid. Plain label, no eyebrow, no divider. */
+export function SectionHeading({ title, id }: { title: string; id?: string }) {
   return (
-    <motion.header {...reveal} className="mb-10 max-w-2xl">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-mern">{label}</p>
-      <h2 className="text-3xl font-semibold sm:text-4xl">{title}</h2>
-      {/* Divider draws itself left-to-right when the heading scrolls into view. */}
-      <motion.div
-        className="mt-4 h-px w-24 origin-left bg-accent"
-        initial={reduce ? false : { scaleX: 0 }}
-        whileInView={{ scaleX: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.7, ease: 'easeOut', delay: 0.2 }}
-        aria-hidden
-      />
-      {intro && <p className="mt-4 text-muted">{intro}</p>}
-    </motion.header>
+    <h2 id={id} className="poster-title text-h2">
+      {title}
+    </h2>
   );
 }

@@ -40,9 +40,9 @@ function Home() {
 
 function NotFound() {
   return (
-    <section className="container-x flex min-h-[70vh] flex-col items-start justify-center gap-4 pt-16">
-      <p className="font-mono text-sm text-mern">404</p>
-      <h1 className="text-4xl font-bold">Page not found</h1>
+    <section className="container-x flex min-h-[70vh] flex-col items-start justify-center gap-4">
+      <h1 className="text-h1">Page not found</h1>
+      <p className="text-muted">There is no page at this address.</p>
       <Button href="/">Back home</Button>
     </section>
   );
@@ -52,7 +52,7 @@ function NotFound() {
 export default function App() {
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-control focus:bg-surface focus:px-3 focus:py-2">
         Skip to content
       </a>
       <Navbar />

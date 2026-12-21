@@ -1,16 +1,13 @@
-import { useReducedMotion } from 'framer-motion';
-import { useEffect, useState, type CSSProperties } from 'react';
-
-/** One full request cycle plus a short pause before it repeats. */
-const CYCLE_MS = 5500;
+import { useState, type CSSProperties } from 'react';
 
 /*
  * Hero signature: a Flow Builder-style canvas showing how a web app talks to Salesforce.
- * One request travels React → Express → Salesforce → database → back to React, on a loop.
+ * One request travels React → Express → Salesforce → database → back to React. It plays once
+ * on load; the Replay button runs it again.
  *
  * Geometry is in SVG user units (viewBox 350×300). Packets move with CSS transforms,
  * which inside SVG are measured in user units, so the animation scales with the canvas.
- * Under prefers-reduced-motion the global CSS collapses the animations to their end state.
+ * Under prefers-reduced-motion nothing moves: the diagram is shown still and the packets are hidden.
  */
 
 const W = 130; // node width
@@ -64,19 +61,20 @@ function Node({ n }: { n: FlowNode }) {
           fill="none"
           stroke={c}
           strokeWidth="1.5"
-          className="animate-hit"
-          style={{ animationDelay: `${t}s`, '--rest': n.tone === 'accent' ? 0.6 : 0 } as CSSProperties}
+          className="motion-safe:animate-hit"
+          // Resting opacity also applies when reduced motion turns the animation off.
+          style={{ animationDelay: `${t}s`, '--rest': n.tone === 'accent' ? 0.6 : 0, strokeOpacity: 'var(--rest)' } as CSSProperties}
         />
       ))}
       {/* Element tile, like the coloured icon on a Flow Builder element */}
       <rect x={n.x + 10} y={n.y + 14} width="28" height="28" rx="6" fill={c} fillOpacity="0.15" />
-      <text x={n.x + 24} y={n.y + 32} textAnchor="middle" fontSize="9" fontWeight="600" fill={c} className="font-mono">
+      <text x={n.x + 24} y={n.y + 32} textAnchor="middle" fontSize="9" fontWeight="700" fill={c} className="font-sans">
         {n.tag}
       </text>
-      <text x={n.x + 48} y={n.y + 25} fontSize="13" fontWeight="600" fill="rgb(var(--text))" className="font-sans">
+      <text x={n.x + 48} y={n.y + 25} fontSize="13" fontWeight="700" fill="rgb(var(--text))" className="font-sans">
         {n.title}
       </text>
-      <text x={n.x + 48} y={n.y + 41} fontSize="11" fill="rgb(var(--muted))" className="font-mono">
+      <text x={n.x + 48} y={n.y + 41} fontSize="11" fill="rgb(var(--muted))" className="font-sans">
         {n.sub}
       </text>
     </g>
@@ -85,7 +83,7 @@ function Node({ n }: { n: FlowNode }) {
 
 function Label({ x, y, children, anchor = 'start' }: { x: number; y: number; children: string; anchor?: 'start' | 'middle' }) {
   return (
-    <text x={x} y={y} fontSize="10.5" textAnchor={anchor} fill="rgb(var(--muted))" className="font-mono">
+    <text x={x} y={y} fontSize="10.5" textAnchor={anchor} fill="rgb(var(--muted))" className="font-sans">
       {children}
     </text>
   );
@@ -99,28 +97,24 @@ const STEPS = [
 ];
 
 export function FlowCanvas() {
-  // Changing the key remounts the SVG, which restarts every CSS animation.
-  // The sequence takes ~4.4s, so restarting every CYCLE_MS loops it with a short pause.
+  // Changing the key remounts the SVG, which restarts every CSS animation once.
   const [run, setRun] = useState(0);
-  const reduce = useReducedMotion();
   const line = 'rgb(var(--accent-mern))';
 
-  useEffect(() => {
-    if (reduce) return; // reduced motion: show the diagram still, no looping
-    const id = window.setInterval(() => {
-      // Skip restarts while the tab is hidden; nobody is watching.
-      if (document.visibilityState === 'visible') setRun((r) => r + 1);
-    }, CYCLE_MS);
-    return () => window.clearInterval(id);
-  }, [reduce]);
-
   return (
-    <figure className="glass overflow-hidden">
-      <div className="border-b border-line/10 px-4 py-2.5">
-        <figcaption className="text-sm font-medium">Web app to Salesforce, one request</figcaption>
+    <figure className="overflow-hidden rounded-panel bg-surface shadow-lift">
+      <div className="flex items-center justify-between gap-4 border-b border-rule px-4 py-2">
+        <figcaption className="text-sm font-bold">Web app to Salesforce, one request</figcaption>
+        <button
+          type="button"
+          onClick={() => setRun((r) => r + 1)}
+          className="rounded-control px-3 py-1.5 text-sm text-sf hover:underline motion-reduce:hidden"
+        >
+          Replay
+        </button>
       </div>
 
-      <div className="canvas-dots px-3 py-5 sm:px-6">
+      <div className="canvas-dots bg-bg px-3 py-5 sm:px-6">
         <svg key={run} viewBox="0 0 350 300" className="mx-auto block w-full max-w-[440px]" role="img" aria-labelledby="flow-desc">
           <desc id="flow-desc">
             Diagram: a React app sends a request with a JWT to a Node and Express middleware. The middleware calls Salesforce over OAuth 2.0
@@ -159,7 +153,7 @@ export function FlowCanvas() {
               cy={p.y}
               r="4"
               fill="rgb(var(--accent-sf))"
-              className="animate-packet"
+              className="motion-safe:animate-packet motion-reduce:hidden"
               style={{ animationDelay: `${p.t}s`, '--dx': `${p.dx}px`, '--dy': `${p.dy}px` } as CSSProperties}
             />
           ))}
@@ -167,7 +161,7 @@ export function FlowCanvas() {
       </div>
 
       {/* The steps really are a sequence, so they're numbered. */}
-      <ol className="grid gap-x-6 gap-y-2 border-t border-line/10 px-4 py-4 text-sm text-muted sm:grid-cols-2 sm:px-6">
+      <ol className="grid gap-x-6 gap-y-2 border-t border-rule px-4 py-4 text-sm text-muted sm:grid-cols-2 sm:px-6">
         {STEPS.map((s, i) => (
           <li key={s} className="flex gap-2">
             <span className="tabular-nums text-text">{i + 1}.</span>

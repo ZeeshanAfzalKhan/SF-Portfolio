@@ -124,7 +124,7 @@
   ],
   "projects": [
     {
-      "name": "Memoir – A Daily Journal",
+      "name": "Memoir: A Daily Journal",
       "github": "https://github.com/ZeeshanAfzalKhan/Memoir",
       "liveDemo": "https://memoir-a-daily-journal.onrender.com",
       "stack": [
@@ -231,7 +231,7 @@
       "outcome": "Projects, skills and messages are managed from a protected dashboard, so the site can be updated without touching the code."
     },
     {
-      "name": "Uber Clone – Ride Hailing App",
+      "name": "Uber Clone: Ride Hailing App",
       "github": "https://github.com/ZeeshanAfzalKhan/Uber-Clone",
       "stack": [
         "React.js",
