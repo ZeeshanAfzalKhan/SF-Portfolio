@@ -1,0 +1,6 @@
+# Build command, publish directory and redirects are configured in the Netlify UI and public/_redirects.
+
+[build.environment]
+  # CONTACT_TO is the public contact email shown on the site (index.html, portfolio data),
+  # so secrets scanning should not treat it as a leaked secret. RESEND_API_KEY is still scanned.
+  SECRETS_SCAN_OMIT_KEYS = "CONTACT_TO"
