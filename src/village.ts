@@ -55,7 +55,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 // The camera looks in from 45° (the +x/+z corner), so the front of the island
 // holds experience, projects, achievements and contact.
 export const buildings: BuildingDef[] = [
-  { id: 'keep', kind: 'keep', name: 'The Keep', tag: 'About me', x: 0, z: 0, rotation: 0, footprint: 3.9, height: 10 },
+  { id: 'keep', kind: 'keep', name: 'The Keep', tag: 'About me', x: 0, z: 0, rotation: 0, footprint: 3.9, height: 9.4 },
   place({ id: 'guild', kind: 'guild', name: 'Guild Hall', tag: plural(data.experience.length, 'role'), footprint: 3.05, height: 4.6 }, 9.5, 10),
   place({ id: 'workshop', kind: 'workshop', name: 'Project Workshop', tag: plural(data.projects.length, 'project'), footprint: 2.6, height: 5.6 }, 11, 50),
   place({ id: 'monument', kind: 'monument', name: 'Trophy Monument', tag: plural(data.achievements.length, 'achievement'), footprint: 1.6, height: 4.9 }, 9.5, 80),

@@ -1,10 +1,11 @@
-import { Environment, Lightformer, MapControls } from '@react-three/drei';
+import { Environment, Lightformer } from '@react-three/drei';
 import { Water } from './Water';
 import { Island } from './Island';
 import { Nature } from './Nature';
 import { Decor } from './Decor';
 import { Clouds } from './Clouds';
 import { Buildings } from './Building';
+import { CameraRig } from './CameraRig';
 
 const SKY = '#9fdcff';
 
@@ -47,8 +48,7 @@ export function World() {
       <Decor />
       <Buildings />
       <Clouds />
-      {/* Placeholder controls; the camera rig task owns the final settings. */}
-      <MapControls makeDefault />
+      <CameraRig />
     </>
   );
 }

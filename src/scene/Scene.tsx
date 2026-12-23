@@ -2,13 +2,11 @@ import { useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
-import { HOME_DIR, framingDistance } from '../camera';
+import { homeFov, parkedPose } from '../camera';
 import { World } from './World';
 
-function homePosition(): [number, number, number] {
-  const d = framingDistance(window.innerWidth / window.innerHeight);
-  return [HOME_DIR[0] * d, HOME_DIR[1] * d, HOME_DIR[2] * d];
-}
+/** Before start the camera waits 70 out along HOME_DIR; CameraRig aims it and flies it in. */
+const initialCamera = () => ({ fov: homeFov(window.innerWidth / window.innerHeight), position: parkedPose().position });
 
 /** Touch-first devices (phones, tablets) skip the post effects. */
 const coarsePointer = () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
@@ -36,7 +34,7 @@ function Effects() {
 /** The full-screen 3D village. */
 export function Scene() {
   return (
-    <Canvas shadows flat dpr={[1, 1.75]} camera={{ fov: 35, position: homePosition() }}>
+    <Canvas shadows flat dpr={[1, 1.75]} camera={initialCamera()}>
       <World />
       <Effects />
     </Canvas>
