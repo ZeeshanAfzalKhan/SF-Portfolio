@@ -1,7 +1,8 @@
-import type { SyntheticEvent } from 'react';
+import { useEffect, useRef, type SyntheticEvent } from 'react';
 import { Html } from '@react-three/drei';
 import { select, store, useStore } from '../store';
 import type { BuildingDef, BuildingKind } from '../village';
+import { watchHudOverlap } from './hudOverlap';
 
 /**
  * Extra height above `def.height` for kinds whose chimney smoke would
@@ -21,12 +22,16 @@ function unhover(id: string) {
  */
 const keep = (e: SyntheticEvent) => e.stopPropagation();
 
-/** The label itself: a real button (name plus tag pill) that selects its building. */
+/** The label itself: a real button (name plus tag pill) that selects its building. It fades while a HUD control covers it. */
 export function LabelButton({ def }: { def: BuildingDef }) {
   const active = useStore((s) => s.selected === def.id || s.hovered === def.id);
   const hover = () => store.set({ hovered: def.id });
+  const ref = useRef<HTMLButtonElement>(null);
+  // Fade out while under the HUD's resource bars, card or dock (styles.css .is-under-hud).
+  useEffect(() => watchHudOverlap(ref.current!), []);
   return (
     <button
+      ref={ref}
       type="button"
       className={active ? 'building-label is-active' : 'building-label'}
       aria-label={`${def.name}, ${def.tag}`}

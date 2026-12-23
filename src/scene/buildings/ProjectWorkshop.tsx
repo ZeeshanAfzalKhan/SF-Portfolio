@@ -12,6 +12,10 @@ const ROOF = '#5f6f8a'; // slate
 
 // The hall sits towards the back of its plinth, leaving a porch strip at the front door.
 const PLINTH = 0.3;
+const PLINTH_D = 2.6; // depth of the stone plinth
+const PLINTH_Z = -0.05;
+/** The plinth's front edge, from the building's centre: the door point stands just beyond it (village.test). */
+export const PLINTH_FRONT = PLINTH_Z + PLINTH_D / 2;
 const HW = 1.55; // half-width of the stone ground floor
 const HD = 0.95; // half-depth of the stone ground floor
 const HZ = -0.1;
@@ -164,7 +168,7 @@ export function ProjectWorkshop({ def }: { def: BuildingDef }) {
   const tips: Xf[] = slots.map(({ x }) => ({ p: [x, RIDGE + POLE_H + 0.04, HZ] }));
   return (
     <group>
-      <Box size={[3.7, PLINTH, 2.6]} position={[0, PLINTH / 2, -0.05]} color={C.baseStone} surface="stone" bevel={0.08} />
+      <Box size={[3.7, PLINTH, PLINTH_D]} position={[0, PLINTH / 2, PLINTH_Z]} color={C.baseStone} surface="stone" bevel={0.08} />
 
       {/* Stone storey with corner stones and arched windows */}
       <Box size={[HW * 2, FLOOR2 - PLINTH, HD * 2]} position={[0, (FLOOR2 + PLINTH) / 2, HZ]} color={C.wallStone} surface="stone" bevel={0.06} />

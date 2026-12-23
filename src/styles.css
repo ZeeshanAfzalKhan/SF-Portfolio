@@ -27,7 +27,7 @@ body {
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
   white-space: nowrap;
   cursor: pointer;
-  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 160ms ease-out;
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 160ms ease-out, opacity 160ms ease-out;
   /* Fill backwards only, so the hover scale takes over once the pop has played. */
   animation: building-label-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
   user-select: none;
@@ -57,6 +57,12 @@ body {
 .building-label:focus-visible {
   outline: 3px solid #f6c443;
   outline-offset: 3px;
+}
+
+/* Under a HUD control (hudOverlap.ts): fade out rather than peek from behind it. Focus brings it back. */
+.building-label.is-under-hud:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
 }
 
 @keyframes building-label-pop {

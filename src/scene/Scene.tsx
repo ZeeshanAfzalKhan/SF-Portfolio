@@ -1,9 +1,16 @@
-import { useState } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { useEffect, useState } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import { homeFov, parkedPose } from '../camera';
+import { useStore } from '../store';
+import { DebugStats } from './DebugStats';
+import { useFailOnContextLost } from './contextLost';
+import { setLoopPaused } from './pause';
 import { World } from './World';
+
+/** `?debug=1` puts per-frame draw-call and triangle counts on window.__renderStats. */
+const debug = () => new URLSearchParams(window.location.search).get('debug') === '1';
 
 /** Before start the camera waits 70 out along HOME_DIR; CameraRig aims it and flies it in. */
 const initialCamera = () => ({ fov: homeFov(window.innerWidth / window.innerHeight), position: parkedPose().position });
@@ -31,12 +38,33 @@ function Effects() {
   );
 }
 
+/**
+ * Stops rendering while nobody can see the village: the tab is hidden, or
+ * Quick View covers it. The frame clock skips the paused time.
+ */
+function PauseWhenUnseen() {
+  const get = useThree((s) => s.get);
+  const covered = useStore((s) => s.quickView);
+  useEffect(() => {
+    const sync = () => setLoopPaused(get(), document.hidden || covered);
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => document.removeEventListener('visibilitychange', sync);
+  }, [get, covered]);
+  return null;
+}
+
 /** The full-screen 3D village. */
 export function Scene() {
+  // A context lost mid-visit hands over to the Quick View page (App's boundary).
+  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+  useFailOnContextLost(canvas);
   return (
-    <Canvas shadows flat dpr={[1, 1.75]} camera={initialCamera()}>
+    <Canvas shadows flat dpr={[1, 1.75]} camera={initialCamera()} onCreated={({ gl }) => setCanvas(gl.domElement)}>
       <World />
       <Effects />
+      <PauseWhenUnseen />
+      {debug() && <DebugStats />}
     </Canvas>
   );
 }

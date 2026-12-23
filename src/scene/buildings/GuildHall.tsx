@@ -9,6 +9,10 @@ const HD = 1.2; // half-depth of the stone ground floor
 const FRONT = HZ + HD;
 const BACK = HZ - HD;
 const PLINTH = 0.42;
+const PLINTH_D = 3.0; // depth of the stone plinth
+const PLINTH_Z = 0.02;
+/** The plinth's front edge, from the building's centre: the door point stands just beyond it (village.test). */
+export const PLINTH_FRONT = PLINTH_Z + PLINTH_D / 2;
 const FLOOR2 = 1.45; // top of the stone storey
 const EAVE = 2.5; // top of the timber storey
 const JETTY = 0.1; // the timber storey overhangs the stone one
@@ -90,7 +94,7 @@ const NOTES: Xf[] = [
 export function GuildHall(_: { def: BuildingDef }) {
   return (
     <group>
-      <Box size={[4.62, PLINTH, 3.0]} position={[0, PLINTH / 2, 0.02]} color={C.baseStone} surface="stone" bevel={0.1} />
+      <Box size={[4.62, PLINTH, PLINTH_D]} position={[0, PLINTH / 2, PLINTH_Z]} color={C.baseStone} surface="stone" bevel={0.1} />
 
       {/* Stone storey with corner stones */}
       <Box size={[HW * 2, FLOOR2 - PLINTH, HD * 2]} position={[0, (FLOOR2 + PLINTH) / 2, HZ]} color={C.wallStone} surface="stone" bevel={0.06} />
