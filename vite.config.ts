@@ -6,4 +6,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   server: { fs: { allow: ['..'] } },
+  // The lazy Scene chunk (three.js, R3F, drei, postprocessing) is about 1 MB on
+  // purpose; the main chunk stays small. Warn only if the Scene chunk grows past that.
+  build: { chunkSizeWarningLimit: 1200 },
 });

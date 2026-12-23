@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { Barrels, BevelGeo, Box, ConeRoof, Crates, Cyl, Lanterns, Many, Windows, type V3, type Xf } from './parts';
+import { ANIMATED, Barrels, BevelGeo, Box, ConeRoof, Crates, Cyl, Lanterns, Many, StaticBatch, Windows, type V3, type Xf } from './parts';
 import { C, painted } from './materials';
 import { DOCK_ANGLE, onIsland, polar, WINDMILL } from '../layout';
 
@@ -66,7 +66,7 @@ function Windmill() {
       <ConeRoof r={1.08} h={1.35} seg={14} position={[0, 3.16, 0]} color={C.roofRed} />
       <Cyl rt={0.18} rb={0.18} h={0.6} position={[0, 3.25, 0.85]} rotation={[Math.PI / 2, 0, 0]} color={C.woodDark} surface="planks" />
       <Box size={[0.17, 0.17, 0.17]} position={[0, 4.6, 0]} rotation={[Math.PI / 4, 0, Math.PI / 4]} color={C.gold} surface="plain" />
-      <group ref={blades} position={[0, 3.25, 1.18]}>
+      <group ref={blades} position={[0, 3.25, 1.18]} userData={ANIMATED}>
         <Many items={SPARS} color={C.woodDark} surface="planks">
           <BevelGeo args={[0.14, 2.5, 0.1]} r={0.03} />
         </Many>
@@ -117,7 +117,7 @@ function Boat({ position, rotationY }: { position: V3; rotationY: number }) {
   });
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <group ref={ref}>
+      <group ref={ref} userData={ANIMATED}>
         <mesh geometry={hull} material={painted('planks', C.roofRed)} castShadow receiveShadow />
         <mesh geometry={inner} material={painted('planks', C.woodDark, undefined, true)} position={[0, 0.36, 0]} receiveShadow />
         <Box size={[0.9, 0.07, 0.24]} position={[0, 0.4, -0.3]} color={C.plank} surface="planks" bevel={0.02} />
@@ -156,9 +156,9 @@ function Dock() {
 /** Landmarks round the edge: a turning windmill and a dock with a bobbing boat. */
 export function Decor() {
   return (
-    <group>
+    <StaticBatch>
       <Windmill />
       <Dock />
-    </group>
+    </StaticBatch>
   );
 }

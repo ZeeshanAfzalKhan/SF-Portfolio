@@ -1,10 +1,10 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { prefersReducedMotion, useStore } from '../store';
-import { advanceIntro } from './anim';
+import { prefersReducedMotion } from '../store';
 import { painted, rng } from './materials';
-import { WALK_SPEED, createWalker, homesFor, stepWalker, villagerScale, walkerBob, type Walker } from './walker';
+import { useIntroTime } from './useIntroTime';
+import { POSE_SIZE, WALK_SPEED, createWalker, homesFor, poseChanged, stepWalker, villagerScale, walkerBob, type Walker } from './walker';
 
 const SHIRTS = ['#e0503c', '#2f86d8', '#20b39a', '#f6c443', '#8a5cc7', '#ef8a3a', '#4fae3c', '#e86a9a'];
 const TROUSERS = ['#6e4426', '#4a5874', '#5b5f66', '#7a5a3a'];
@@ -91,7 +91,7 @@ const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
  * clicks fall through to the buildings.
  */
 export function Villagers({ count = 6 }: { count?: number }) {
-  const started = useStore((s) => s.started);
+  const intro = useIntroTime();
   const reduced = useMemo(prefersReducedMotion, []);
   const look = useMemo(() => looks(count, 91), [count]);
   const walkers = useMemo<Walker[]>(() => {
@@ -100,7 +100,6 @@ export function Villagers({ count = 6 }: { count?: number }) {
   }, [count]);
   const rand = useMemo(() => rng(93), []);
   const meshes = useRef<Array<THREE.InstancedMesh | null>>([]);
-  const intro = useRef<number | null>(null);
   const material = useMemo(() => painted('plain', '#ffffff'), []);
 
   useLayoutEffect(() => {
@@ -120,10 +119,14 @@ export function Villagers({ count = 6 }: { count?: number }) {
   const pos = useMemo(() => new THREE.Vector3(), []);
   const size = useMemo(() => new THREE.Vector3(), []);
 
+  // The doors villagers stand at or are heading for, and each one's last drawn pose: reused every frame.
+  const held = useMemo(() => walkers.map((w) => w.at), [walkers]);
+  const last = useMemo(() => new Float32Array(count * POSE_SIZE).fill(NaN), [count]);
+
   useFrame((_, dt) => {
-    intro.current = advanceIntro(intro.current, started, dt);
-    // The doors villagers stand at or are heading for (a villager's own is its current door, which it never picks anyway).
-    const held = walkers.map((o) => o.to ?? o.at);
+    // A villager's own entry is its current door, which it never picks anyway.
+    walkers.forEach((o, i) => (held[i] = o.to ?? o.at));
+    let moved = false;
     walkers.forEach((w, i) => {
       const s = villagerScale(intro.current, i, reduced);
       if (s > 0 && !reduced) {
@@ -133,6 +136,9 @@ export function Villagers({ count = 6 }: { count?: number }) {
       const bob = reduced ? 0 : walkerBob(w);
       // A little side-to-side waddle in step with the bob.
       const sway = reduced || !w.to ? 0 : Math.sin((10 * w.dist) / WALK_SPEED) * 0.07;
+      // Nobody moved (paused at a door, standing still under reduced motion, not popped in yet): nothing to upload.
+      if (!poseChanged(last, i, w.x, w.z, w.heading, sway, bob, s)) return;
+      moved = true;
       body.compose(pos.set(w.x, bob, w.z), q.setFromEuler(e.set(0, w.heading, sway, 'YXZ')), size.setScalar(s));
       PARTS.forEach((p, k) => {
         const mesh = meshes.current[k];
@@ -141,7 +147,7 @@ export function Villagers({ count = 6 }: { count?: number }) {
         p.at.forEach((local, j) => mesh.setMatrixAt(i * p.at.length + j, on ? m.multiplyMatrices(body, local) : ZERO));
       });
     });
-    for (const mesh of meshes.current) if (mesh) mesh.instanceMatrix.needsUpdate = true;
+    if (moved) for (const mesh of meshes.current) if (mesh) mesh.instanceMatrix.needsUpdate = true;
   });
 
   return (

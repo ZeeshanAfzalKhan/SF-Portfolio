@@ -1,8 +1,8 @@
 import { ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { RoundedBox } from '@react-three/drei';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { batchStatic } from './batch';
 import { C, painted, toon, type PaintedSurface } from './materials';
 
 export type V3 = [number, number, number];
@@ -26,6 +26,7 @@ interface Base {
   scale?: V3 | number;
   color: string;
   emissive?: string;
+  /** Casts a shadow? By default only parts at least SMALL_PART across do. */
   shadow?: boolean;
   doubleSide?: boolean;
   /** Painted surface (MeshStandardMaterial); without it the part keeps the cel-shaded toon look. */
@@ -36,44 +37,66 @@ interface Base {
 const matOf = ({ color, emissive, doubleSide, surface }: Pick<Base, 'color' | 'emissive' | 'doubleSide' | 'surface'>) =>
   surface ? painted(surface, color, emissive, doubleSide) : toon(color, emissive, doubleSide);
 
-function Shell({ position, rotation, scale, shadow = true, children, ...m }: Base & { children: ReactNode }) {
+/**
+ * Parts smaller than this across (largest side, world units, after scaling)
+ * cast no shadow: at the village's viewing distance their shadows are a pixel
+ * or two, and each shadow caster costs a draw call in the shadow pass.
+ */
+export const SMALL_PART = 0.3;
+
+const scaleOf = (scale?: V3 | number) => (scale === undefined ? 1 : typeof scale === 'number' ? Math.abs(scale) : Math.max(...scale.map(Math.abs)));
+
+/** Whether a part `largest` across (before `scale`) is big enough to cast a shadow. */
+export const castsShadow = (largest: number, scale?: V3 | number) => largest * scaleOf(scale) >= SMALL_PART;
+
+/** Thinner than this, a box shows no bevel worth its triangles. */
+const THIN = 0.1;
+
+/** The bevel radius a box of `size` gets for a requested `bevel`: none for thin parts. */
+export const bevelOf = (size: V3, bevel?: number) => (bevel && Math.min(...size) >= THIN ? bevel : 0);
+
+/** Marks a part StaticBatch may merge. */
+const BATCH = { batch: true };
+/** Marks a group whose transform changes after mount (spinning, bobbing, orbiting): StaticBatch leaves it alone. */
+export const ANIMATED = { animated: true };
+
+/**
+ * Merges the static parts inside it into one mesh per material once mounted
+ * (see batchStatic): a building's dozens of parts draw in a handful of calls.
+ * Anything that moves must sit in a group marked `userData={ANIMATED}`.
+ */
+export function StaticBatch({ children }: { children: ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  useLayoutEffect(() => batchStatic(ref.current!), []);
+  return <group ref={ref}>{children}</group>;
+}
+
+/** One part: `largest` (its biggest side before scaling) decides the default shadow. */
+function Shell({ position, rotation, scale, shadow, largest, children, ...m }: Base & { largest: number; children: ReactNode }) {
   return (
-    <mesh position={position} rotation={rotation} scale={scale} castShadow={shadow} receiveShadow material={matOf(m)}>
+    <mesh position={position} rotation={rotation} scale={scale} castShadow={shadow ?? castsShadow(largest, scale)} receiveShadow material={matOf(m)} userData={BATCH}>
       {children}
     </mesh>
   );
 }
 
-/** A box; with `bevel` its edges are rounded by that radius (drei RoundedBox). */
+/** A box; with `bevel` its edges are rounded by that radius (a shared, cached geometry). */
 export const Box = ({ size = [1, 1, 1], bevel, ...b }: Base & { size?: V3; bevel?: number }) => {
-  if (bevel) {
-    const { position, rotation, scale, shadow = true, ...m } = b;
-    return (
-      <RoundedBox
-        args={size}
-        radius={Math.min(bevel, Math.min(...size) / 2 - 0.001)}
-        smoothness={2}
-        bevelSegments={2}
-        position={position}
-        rotation={rotation}
-        scale={scale}
-        castShadow={shadow}
-        receiveShadow
-        material={matOf(m)}
-      />
-    );
-  }
+  const r = bevelOf(size, bevel);
   return (
-    <Shell {...b}>
-      <boxGeometry args={size} />
+    <Shell {...b} largest={Math.max(...size)}>
+      {r ? <primitive object={bevelBox(size[0], size[1], size[2], r)} attach="geometry" /> : <boxGeometry args={size} />}
     </Shell>
   );
 };
 
 const bevelBoxes = new Map<string, THREE.BufferGeometry>();
 
-/** A shared, cached rounded-box geometry, built the same way as drei's RoundedBox. */
-function bevelBox(w: number, h: number, d: number, r: number): THREE.BufferGeometry {
+/**
+ * A shared, cached rounded-box geometry, built the way drei's RoundedBox builds
+ * its own, but once per size and with smooth (creased) normals on the bevels.
+ */
+export function bevelBox(w: number, h: number, d: number, r: number): THREE.BufferGeometry {
   const key = `${w}|${h}|${d}|${r}`;
   let g = bevelBoxes.get(key);
   if (!g) {
@@ -128,7 +151,7 @@ function coneRoof(r: number, h: number, seg = 12): THREE.BufferGeometry {
 
 /** A tower roof (see coneRoof). Shingled by default. */
 export const ConeRoof = ({ r = 1, h = 1.5, seg = 12, surface = 'shingles', ...b }: Base & { r?: number; h?: number; seg?: number }) => (
-  <Shell {...b} surface={surface}>
+  <Shell {...b} surface={surface} largest={Math.max(2 * r, h)}>
     <primitive object={coneRoof(r, h, seg)} attach="geometry" />
   </Shell>
 );
@@ -140,25 +163,25 @@ export const ConeRoofGeo = ({ r, h, seg = 12 }: { r: number; h: number; seg?: nu
 export const BevelGeo = ({ args: [w, h, d], r = 0.04 }: { args: V3; r?: number }) => <primitive object={bevelBox(w, h, d, r)} attach="geometry" />;
 
 export const Cyl = ({ rt = 0.5, rb = 0.5, h = 1, seg = 12, ...b }: Base & { rt?: number; rb?: number; h?: number; seg?: number }) => (
-  <Shell {...b}>
+  <Shell {...b} largest={Math.max(2 * rt, 2 * rb, h)}>
     <cylinderGeometry args={[rt, rb, h, seg]} />
   </Shell>
 );
 
 export const Cone = ({ r = 0.5, h = 1, seg = 12, ...b }: Base & { r?: number; h?: number; seg?: number }) => (
-  <Shell {...b}>
+  <Shell {...b} largest={Math.max(2 * r, h)}>
     <coneGeometry args={[r, h, seg]} />
   </Shell>
 );
 
 export const Ball = ({ r = 0.5, w = 12, hs = 10, ...b }: Base & { r?: number; w?: number; hs?: number }) => (
-  <Shell {...b}>
+  <Shell {...b} largest={2 * r}>
     <sphereGeometry args={[r, w, hs]} />
   </Shell>
 );
 
 export const Dome = ({ r = 1, ...b }: Base & { r?: number }) => (
-  <Shell {...b}>
+  <Shell {...b} largest={2 * r}>
     <sphereGeometry args={[r, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
   </Shell>
 );
@@ -182,7 +205,7 @@ export function Roof({ w, h, d, overhang = 0.15, bevel = 0.04, ...b }: Base & { 
   }, [w, h, d, overhang, bevel]);
   useEffect(() => () => geo.dispose(), [geo]);
   return (
-    <Shell {...b}>
+    <Shell {...b} largest={Math.max(w, h, d)}>
       <primitive object={geo} attach="geometry" />
     </Shell>
   );
@@ -237,7 +260,7 @@ export function Spin({ speed = 1, children, position }: { speed?: number; childr
     if (ref.current) ref.current.rotation.y += dt * speed;
   });
   return (
-    <group ref={ref} position={position}>
+    <group ref={ref} position={position} userData={ANIMATED}>
       {children}
     </group>
   );
@@ -263,7 +286,7 @@ export function Bob({
     if (ref.current) ref.current.position.y = (position?.[1] ?? 0) + Math.sin(clock.elapsedTime * speed + phase) * amp;
   });
   return (
-    <group ref={ref} position={position}>
+    <group ref={ref} position={position} userData={ANIMATED}>
       {children}
     </group>
   );
@@ -284,7 +307,7 @@ export function Many({
   items,
   color,
   emissive,
-  shadow = true,
+  shadow,
   doubleSide,
   surface,
   colors,
@@ -293,6 +316,7 @@ export function Many({
   items: Xf[];
   color: string;
   emissive?: string;
+  /** Casts a shadow? By default only if the geometry, at the biggest item's scale, is at least SMALL_PART across. */
   shadow?: boolean;
   doubleSide?: boolean;
   surface?: PaintedSurface;
@@ -317,13 +341,18 @@ export function Many({
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.computeBoundingSphere();
-  }, [items, colors]);
+    if (shadow === undefined) {
+      const geo = mesh.geometry;
+      if (!geo.boundingBox) geo.computeBoundingBox();
+      const largest = Math.max(...geo.boundingBox!.getSize(new THREE.Vector3()).toArray());
+      mesh.castShadow = items.some(({ s }) => castsShadow(largest, s));
+    } else mesh.castShadow = shadow;
+  }, [items, colors, shadow]);
   return (
     <instancedMesh
       key={items.length}
       ref={ref}
       args={[undefined, undefined, items.length]}
-      castShadow={shadow}
       receiveShadow
       material={matOf({ color, emissive, doubleSide, surface })}
     >
@@ -539,7 +568,7 @@ function archGeometry(w: number, h: number, depth: number): THREE.ExtrudeGeometr
 
 /** An arched door or surround (see archGeometry). */
 export const Arch = ({ w, h, depth = 0.1, ...b }: Base & { w: number; h: number; depth?: number }) => (
-  <Shell {...b}>
+  <Shell {...b} largest={Math.max(w, h, depth)}>
     <primitive object={archGeometry(w, h, depth)} attach="geometry" />
   </Shell>
 );

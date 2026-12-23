@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { BuildingDef } from '../../village';
 import { C, painted } from '../materials';
-import { BevelGeo, Box, Crates, Cyl, Lanterns, Many, phaseOf, SlabRoof, Windows, type Win, type Xf } from '../parts';
+import { ANIMATED, BevelGeo, Box, Crates, Cyl, Lanterns, Many, phaseOf, SlabRoof, Windows, type Win, type Xf } from '../parts';
 
 const BZ = -0.4; // booth centre (z); its front is at z = 0.1
 const AWNING_TILT = Math.atan2(0.18, 0.4);
@@ -56,7 +56,7 @@ function PaperPlane({ phase }: { phase: number }) {
     }
   });
   return (
-    <group ref={orbit} position={[0, 2.5, 0]}>
+    <group ref={orbit} position={[0, 2.5, 0]} userData={ANIMATED}>
       <mesh ref={plane} geometry={geo} position={[RADIUS, 0, 0]} rotation={[0, 0, 0.3]} castShadow material={painted('plain', C.white)} />
     </group>
   );

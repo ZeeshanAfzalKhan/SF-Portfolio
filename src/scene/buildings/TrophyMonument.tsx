@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { BuildingDef } from '../../village';
 import { C, painted } from '../materials';
-import { BevelGeo, Box, Cyl, Many, phaseOf, Spin, type Xf } from '../parts';
+import { ANIMATED, BevelGeo, Box, Cyl, Many, phaseOf, Spin, type Xf } from '../parts';
 
 const CAP = 2.75; // top of the pillar's capital
 const SHINE = '#8a6420'; // warm emissive lift so the gold reads as polished
@@ -71,7 +71,7 @@ function Stars({ geo, phase }: { geo: THREE.BufferGeometry; phase: number }) {
     });
   });
   return (
-    <group ref={orbit} position={[0, CAP + 0.85, 0]}>
+    <group ref={orbit} position={[0, CAP + 0.85, 0]} userData={ANIMATED}>
       {[0, 1, 2].map((i) => {
         const a = (i / 3) * Math.PI * 2;
         return (

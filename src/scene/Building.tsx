@@ -3,31 +3,19 @@ import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { prefersReducedMotion, select, store, useStore } from '../store';
 import { buildings, type BuildingDef } from '../village';
-import { advanceIntro, buildingPose, clickResponse, landedCount, squash, type Pose } from './anim';
+import { buildingPose, clickResponse, landedCount, squash, type Pose, type Squash } from './anim';
 import { MODELS } from './buildings';
+import { StaticBatch } from './parts';
 import { DustRing, Sparkles } from './effects';
 import { Label } from './Label';
 import { C } from './materials';
 import { GroundShadows } from './props';
+import { useIntroTime } from './useIntroTime';
 
 /** How much the landing squash is, compared with a click. */
 const LANDING_SQUASH = 0.5;
-const HIDDEN: Pose = { y: 0, scale: 0, landed: false };
-
-/**
- * Seconds of intro since the village started (null before), built from frame
- * times capped per frame, so a long frame pauses the drop-in instead of
- * skipping it. Call it before the caller's own useFrame and read `.current`
- * there: every caller then advances in step.
- */
-function useIntroTime() {
-  const started = useStore((s) => s.started);
-  const t = useRef<number | null>(null);
-  useFrame((_, dt) => {
-    t.current = advanceIntro(t.current, started, dt);
-  });
-  return t;
-}
+const HIDDEN: Readonly<Pose> = { y: 0, scale: 0, landed: false };
+const UPRIGHT: Readonly<Squash> = { sx: 1, sy: 1 };
 
 /** A gold ring on the ground that pulses while the building is hovered or selected. */
 function SelectionRing({ def, landed, reduced }: { def: BuildingDef; landed: boolean; reduced: boolean }) {
@@ -69,7 +57,14 @@ function SelectionRing({ def, landed, reduced }: { def: BuildingDef; landed: boo
 export function Building({ def, order }: { def: BuildingDef; order: number }) {
   const Model = MODELS[def.kind];
   // The model never changes, so hover and burst re-renders skip its subtree.
-  const model = useMemo(() => <Model def={def} />, [Model, def]);
+  const model = useMemo(
+    () => (
+      <StaticBatch>
+        <Model def={def} />
+      </StaticBatch>
+    ),
+    [Model, def],
+  );
   const clock = useThree((s) => s.clock);
   const reduced = useMemo(prefersReducedMotion, []);
   const intro = useIntroTime();
@@ -81,9 +76,13 @@ export function Building({ def, order }: { def: BuildingDef; order: number }) {
   const [dust, setDust] = useState(0);
   const [sparkles, setSparkles] = useState(0);
 
+  // Filled in place every frame, so the frame loop allocates nothing.
+  const poseOut = useMemo<Pose>(() => ({ ...HIDDEN }), []);
+  const squashOut = useMemo<Squash>(() => ({ ...UPRIGHT }), []);
+
   useFrame(() => {
     const t = clock.elapsedTime;
-    const pose = intro.current === null ? HIDDEN : buildingPose(intro.current, order, reduced);
+    const pose = intro.current === null ? HIDDEN : buildingPose(intro.current, order, reduced, poseOut);
     if (pose.landed && !landedRef.current) {
       landedRef.current = true;
       setLanded(true);
@@ -94,7 +93,7 @@ export function Building({ def, order }: { def: BuildingDef; order: number }) {
     }
     const g = body.current;
     if (!g) return;
-    const { sx, sy } = reduced ? { sx: 1, sy: 1 } : squash(t - squashFrom.current.at, squashFrom.current.amount);
+    const { sx, sy } = reduced ? UPRIGHT : squash(t - squashFrom.current.at, squashFrom.current.amount, squashOut);
     g.visible = pose.scale > 0;
     g.position.y = pose.y;
     g.scale.set(pose.scale * sx, pose.scale * sy, pose.scale * sx);

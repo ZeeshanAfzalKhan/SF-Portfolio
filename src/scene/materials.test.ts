@@ -36,3 +36,27 @@ describe('painted style', () => {
     expect(painted('plain', C.gold).metalness).toBeGreaterThan(0);
   });
 });
+
+describe('cheap parts', () => {
+  test('bevelled boxes share one cached geometry per size', async () => {
+    const { bevelBox } = await import('./parts');
+    expect(bevelBox(1, 0.5, 0.3, 0.05)).toBe(bevelBox(1, 0.5, 0.3, 0.05));
+    expect(bevelBox(1, 0.5, 0.3, 0.05)).not.toBe(bevelBox(1, 0.5, 0.3, 0.04));
+  });
+
+  test('a part too thin to show a bevel gets a plain box', async () => {
+    const { bevelOf } = await import('./parts');
+    expect(bevelOf([0.28, 0.2, 0.04], 0.01)).toBe(0);
+    expect(bevelOf([0.9, 0.5, 0.08], 0.03)).toBe(0);
+    expect(bevelOf([0.92, 0.12, 0.1], 0.03)).toBe(0.03);
+    expect(bevelOf([1, 1, 1], undefined)).toBe(0);
+  });
+
+  test('small props cast no shadow; anything bigger still does', async () => {
+    const { castsShadow } = await import('./parts');
+    expect(castsShadow(0.2)).toBe(false);
+    expect(castsShadow(0.2, 2)).toBe(true); // a small part scaled up
+    expect(castsShadow(0.5)).toBe(true);
+    expect(castsShadow(0.5, [0.4, 0.4, 0.4])).toBe(false);
+  });
+});

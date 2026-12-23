@@ -81,3 +81,22 @@ describe('clickResponse', () => {
     expect(clickResponse(0, false, false)).toEqual(none);
   });
 });
+
+describe('no allocations per frame', () => {
+  test('buildingPose fills and returns the pose it is given', () => {
+    const out = { y: -1, scale: -1, landed: false };
+    expect(buildingPose(0.3 + DROP_TIME / 2, 0, false, out)).toBe(out);
+    expect(out).toEqual(buildingPose(0.3 + DROP_TIME / 2, 0, false));
+    expect(buildingPose(100, 0, false, out)).toBe(out);
+    expect(out).toEqual({ y: 0, scale: 1, landed: true });
+    expect(buildingPose(0, 0, true, out)).toBe(out);
+    expect(buildingPose(0, 0, false, out)).toEqual({ y: 12, scale: 0, landed: false });
+  });
+
+  test('squash fills and returns the scale it is given', () => {
+    const out = { sx: 0, sy: 0 };
+    expect(squash(0.1, 1, out)).toBe(out);
+    expect(out).toEqual(squash(0.1));
+    expect(squash(5, 1, out)).toEqual({ sx: 1, sy: 1 });
+  });
+});

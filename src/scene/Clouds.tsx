@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { C, rng, toon } from './materials';
@@ -42,25 +42,28 @@ export function Clouds() {
       };
     });
   }, []);
-  const refs = useRef<Array<THREE.Group | null>>([]);
+  const puffCount = useMemo(() => clusters.reduce((n, c) => n + c.puffs.length, 0), [clusters]);
+  const geo = useMemo(() => new THREE.IcosahedronGeometry(1, 1), []);
+  useEffect(() => () => geo.dispose(), [geo]);
+  const mesh = useRef<THREE.InstancedMesh>(null);
+  const m = useMemo(() => new THREE.Matrix4(), []);
+  const pos = useMemo(() => new THREE.Vector3(), []);
+  const size = useMemo(() => new THREE.Vector3(), []);
+  const turn = useMemo(() => new THREE.Quaternion(), []);
   useFrame((_, dt) => {
-    clusters.forEach((c, i) => {
+    const puffs = mesh.current;
+    if (!puffs) return;
+    let k = 0;
+    for (const c of clusters) {
       c.x += c.speed * Math.min(dt, 0.1);
       if (c.x > WRAP) c.x = -WRAP;
-      refs.current[i]?.position.setX(c.x);
-    });
+      for (const p of c.puffs) {
+        puffs.setMatrixAt(k++, m.compose(pos.set(c.x + p.p[0], c.y + p.p[1], c.z + p.p[2]), turn, size.set(p.r, p.r * 0.72, p.r)));
+      }
+    }
+    puffs.instanceMatrix.needsUpdate = true;
   });
-  return (
-    <group>
-      {clusters.map((c, i) => (
-        <group key={i} ref={(g) => (refs.current[i] = g)} position={[c.x, c.y, c.z]}>
-          {c.puffs.map((p, j) => (
-            <mesh key={j} position={p.p} scale={[p.r, p.r * 0.72, p.r]} material={toon(C.white)} castShadow>
-              <icosahedronGeometry args={[1, 1]} />
-            </mesh>
-          ))}
-        </group>
-      ))}
-    </group>
-  );
+  // Every puff is one instance of one mesh: one draw call (and one shadow caster) for the whole sky.
+  // The clouds drift, so the mesh is never culled against a stale bounding sphere.
+  return <instancedMesh ref={mesh} args={[geo, toon(C.white), puffCount]} castShadow frustumCulled={false} raycast={() => null} />;
 }

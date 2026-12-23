@@ -139,7 +139,11 @@ export function stepWalker(w: Walker, dt: number, rand: () => number, busy: Buil
     if (w.wait <= 0) {
       const to = nextDestination(w.at, rand, busy);
       w.to = to;
-      w.route = track([[w.x, w.z], ...keepRight(routeBetween(w.at, to), w.side)]);
+      // Start from where it stands: the lane's own first point keeps right of the way
+      // out, on the far side of the door from where it arrived (keeping right of the way in).
+      const lane = keepRight(routeBetween(w.at, to), w.side);
+      lane[0] = [w.x, w.z];
+      w.route = track(lane);
       w.dist = 0;
       const { dir } = pointAlong(w.route, 0);
       target = Math.atan2(dir[0], dir[1]);
@@ -184,4 +188,33 @@ export function villagerScale(t: number | null, i: number, reduced: boolean): nu
   if (k <= 0) return 0;
   if (k >= 1) return 1;
   return easeOutBack(k);
+}
+
+/** Floats per villager in poseChanged's memory. */
+export const POSE_SIZE = 6;
+
+/**
+ * Whether villager `i`'s drawn pose (position, heading, sway, bob, size) differs
+ * from the one remembered in `last` (POSE_SIZE floats each; start it filled with
+ * NaN), remembering the new one. Frames where nobody moved skip the GPU upload.
+ */
+export function poseChanged(last: Float32Array, i: number, x: number, z: number, heading: number, sway: number, bob: number, s: number): boolean {
+  const o = i * POSE_SIZE;
+  const eps = 1e-5;
+  const changed =
+    !(Math.abs(last[o] - x) < eps) ||
+    !(Math.abs(last[o + 1] - z) < eps) ||
+    !(Math.abs(last[o + 2] - heading) < eps) ||
+    !(Math.abs(last[o + 3] - sway) < eps) ||
+    !(Math.abs(last[o + 4] - bob) < eps) ||
+    !(Math.abs(last[o + 5] - s) < eps);
+  if (changed) {
+    last[o] = x;
+    last[o + 1] = z;
+    last[o + 2] = heading;
+    last[o + 3] = sway;
+    last[o + 4] = bob;
+    last[o + 5] = s;
+  }
+  return changed;
 }

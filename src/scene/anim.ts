@@ -26,12 +26,22 @@ export type Pose = { y: number; scale: number; landed: boolean };
 
 const LANDED: Pose = { y: 0, scale: 1, landed: true };
 
-/** A building's drop-in: falls from y 12 and grows from 0.3 to full size over 0.7 s, then stands. */
-export function dropPose(tSinceStart: number): Pose {
-  if (tSinceStart < 0) return { y: DROP_HEIGHT, scale: 0, landed: false };
-  if (tSinceStart >= DROP_TIME) return { ...LANDED };
+const setPose = (out: Pose, y: number, scale: number, landed: boolean): Pose => {
+  out.y = y;
+  out.scale = scale;
+  out.landed = landed;
+  return out;
+};
+
+/**
+ * A building's drop-in: falls from y 12 and grows from 0.3 to full size over 0.7 s, then stands.
+ * Writes into `out` when given (the frame loop reuses one), else into a new pose.
+ */
+export function dropPose(tSinceStart: number, out: Pose = { ...LANDED }): Pose {
+  if (tSinceStart < 0) return setPose(out, DROP_HEIGHT, 0, false);
+  if (tSinceStart >= DROP_TIME) return setPose(out, 0, 1, true);
   const k = tSinceStart / DROP_TIME;
-  return { y: DROP_HEIGHT * (1 - easeOutBounce(k)), scale: 0.3 + 0.7 * easeOutBack(k), landed: false };
+  return setPose(out, DROP_HEIGHT * (1 - easeOutBounce(k)), 0.3 + 0.7 * easeOutBack(k), false);
 }
 
 /**
@@ -53,9 +63,9 @@ export function advanceIntro(prev: number | null, started: boolean, dt: number):
 /** Seconds after the start before building number `order` begins to drop. */
 export const introDelay = (order: number): number => 0.3 + order * 0.12;
 
-/** Pose of building `order`, `t` seconds after the village started. Reduced motion skips the drop. */
-export function buildingPose(t: number, order: number, reduced: boolean): Pose {
-  return reduced ? { ...LANDED } : dropPose(t - introDelay(order));
+/** Pose of building `order`, `t` seconds after the village started (into `out` if given). Reduced motion skips the drop. */
+export function buildingPose(t: number, order: number, reduced: boolean, out: Pose = { ...LANDED }): Pose {
+  return reduced ? setPose(out, 0, 1, true) : dropPose(t - introDelay(order), out);
 }
 
 /** How many of `n` buildings (orders 0..n-1) have landed `t` seconds after the start. */
@@ -68,15 +78,22 @@ export function landedCount(t: number, n: number, reduced: boolean): number {
 
 const SQUASH_TIME = 0.6;
 
+export type Squash = { sx: number; sy: number };
+
 /**
  * Squash and stretch after a click (or, with a smaller `amount`, a landing):
  * squashed flat at first, then a wobble that dies away to rest within 0.6 s.
+ * Writes into `out` when given.
  */
-export function squash(tSinceClick: number, amount = 1): { sx: number; sy: number } {
-  if (tSinceClick < 0 || tSinceClick >= SQUASH_TIME) return { sx: 1, sy: 1 };
-  const k = tSinceClick / SQUASH_TIME;
-  const d = 0.22 * amount * (1 - k) * (1 - k) * Math.cos(tSinceClick * Math.PI * 2 * 1.8);
-  return { sx: 1 + d * 0.6, sy: 1 - d };
+export function squash(tSinceClick: number, amount = 1, out: Squash = { sx: 1, sy: 1 }): Squash {
+  let d = 0;
+  if (tSinceClick >= 0 && tSinceClick < SQUASH_TIME) {
+    const k = tSinceClick / SQUASH_TIME;
+    d = 0.22 * amount * (1 - k) * (1 - k) * Math.cos(tSinceClick * Math.PI * 2 * 1.8);
+  }
+  out.sx = 1 + d * 0.6;
+  out.sy = 1 - d;
+  return out;
 }
 
 /**

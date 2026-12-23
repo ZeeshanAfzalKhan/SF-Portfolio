@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'vitest';
+import { routeBetween } from '../paths';
 import { rng } from '../rng';
 import { buildings, destinations, doorPoint, PLAZA_HALF_IN } from '../village';
 import { DROP_TIME, introDelay } from './anim';
 import {
   BOB_HEIGHT, MAX_STEP, PAUSE_MAX, PAUSE_MIN, WALK_SPEED,
-  createWalker, easeAngle, homesFor, keepRight, nextDestination, pauseTime, pointAlong, stepWalker, track,
+  POSE_SIZE, createWalker, easeAngle, poseChanged, homesFor, keepRight, nextDestination, pauseTime, pointAlong, stepWalker, track,
   villagerScale, walkerBob, wrapAngle,
 } from './walker';
 
@@ -59,6 +60,17 @@ describe('walking', () => {
     expect(w.to).not.toBeNull();
     for (let i = 0; i < 10; i++) stepWalker(w, 0.1, rand);
     expect(w.dist).toBeCloseTo(WALK_SPEED * 1);
+  });
+
+  test('sets off from where it stands, with no sidestep across the door', () => {
+    const w = leaving(guild, 0.3);
+    const [x, z] = [w.x, w.z];
+    stepWalker(w, 0.1, rng(1));
+    const lane = keepRight(routeBetween(guild, w.to!), 0.3);
+    // The walk starts where the villager stood and heads straight for the lane's second point,
+    // instead of first crossing to the lane's start on the far side of the door.
+    expect(w.route!.pts[0]).toEqual([x, z]);
+    expect(w.route!.pts.slice(1)).toEqual(lane.slice(1));
   });
 
   test('a long frame (a loading stall) moves only one capped step', () => {
@@ -210,5 +222,17 @@ describe('popping in after the intro', () => {
   test('with reduced motion they stand there as soon as the village starts', () => {
     expect(villagerScale(0, 3, true)).toBe(1);
     expect(villagerScale(null, 3, true)).toBe(0);
+  });
+});
+
+describe('skipping idle frames', () => {
+  test('poseChanged reports a villager whose drawn pose moved, and remembers the new one', () => {
+    const last = new Float32Array(2 * POSE_SIZE).fill(NaN);
+    expect(poseChanged(last, 1, 1, 2, 0.5, 0, 0, 1)).toBe(true); // first frame always draws
+    expect(poseChanged(last, 1, 1, 2, 0.5, 0, 0, 1)).toBe(false);
+    expect(poseChanged(last, 1, 1, 2, 0.5, 0, 0, 0.9)).toBe(true); // popping in
+    expect(poseChanged(last, 1, 1, 2.01, 0.5, 0, 0, 0.9)).toBe(true); // walking
+    expect(poseChanged(last, 1, 1, 2.01, 0.5 + 1e-7, 0, 0, 0.9)).toBe(false); // an invisible turn
+    expect(poseChanged(last, 0, 1, 2.01, 0.5, 0, 0, 0.9)).toBe(true); // villagers are tracked apart
   });
 });

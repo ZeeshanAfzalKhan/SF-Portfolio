@@ -1,6 +1,7 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { C, rng, toon, toonUnique } from './materials';
 import { islandOutline, onOpenLawn, type Pt } from '../layout';
 import { ISLAND_HALF } from '../village';
@@ -131,11 +132,15 @@ function GrassPatches() {
     () => PATCH_TONES.map((c) => toonUnique(c, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })),
     [],
   );
+  // One merged mesh per tone: two draw calls for every patch.
+  const merged = useMemo(
+    () => PATCH_TONES.map((tone) => mergeGeometries(patches.filter((p) => p.tone === tone).map((p) => p.g))),
+    [patches],
+  );
+  useEffect(() => () => merged.forEach((g) => g?.dispose()), [merged]);
   return (
     <group position={[0, 0.004, 0]}>
-      {patches.map((p, i) => (
-        <mesh key={i} geometry={p.g} material={mats[PATCH_TONES.indexOf(p.tone)]} receiveShadow />
-      ))}
+      {merged.map((g, i) => g && <mesh key={i} geometry={g} material={mats[i]} receiveShadow />)}
     </group>
   );
 }
