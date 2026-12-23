@@ -73,6 +73,19 @@ describe('Quick View content', () => {
     }
   });
 
+  test('headings nest one level under each project and each skills subsection', () => {
+    render(<QuickView />);
+    const projects = document.getElementById('qv-projects')!;
+    const withProblem = data.projects.filter((p) => p.problem).length;
+    expect(withProblem).toBeGreaterThan(0);
+    expect(within(projects).getAllByRole('heading', { level: 4, name: 'Problem' })).toHaveLength(withProblem);
+    expect(within(projects).queryAllByRole('heading', { level: 3, name: 'Problem' })).toHaveLength(0);
+    const skills = document.getElementById('qv-skills')!;
+    expect(within(skills).getByRole('heading', { level: 4, name: 'Salesforce platform' })).toBeTruthy();
+    for (const c of data.skills.integrationAndArchitecture)
+      expect(within(skills).getByRole('heading', { level: 5, name: c.title })).toBeTruthy();
+  });
+
   test('never shows the phone number or the case-study areas, nor undefined/null', () => {
     const { container } = render(<QuickView />);
     const text = container.textContent ?? '';
@@ -121,6 +134,33 @@ describe('Quick View overlay', () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  test('opened with nothing focused (?quickview=1), closing hands focus to the splash', () => {
+    const root = document.body.appendChild(document.createElement('div'));
+    root.id = 'root';
+    try {
+      render(<div className="splash" tabIndex={-1} />, { container: root });
+      render(<QuickViewLayer />);
+      (document.activeElement as HTMLElement | null)?.blur();
+      act(() => store.set({ quickView: true }));
+      expect(root.hasAttribute('inert')).toBe(true);
+      fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+      expect(root.hasAttribute('inert')).toBe(false);
+      expect(document.activeElement).toBe(root.querySelector('.splash'));
+    } finally {
+      cleanup();
+      root.remove();
+    }
+  });
+
+  test('Esc is marked as handled, so other Esc listeners can skip it', () => {
+    const onClose = vi.fn();
+    render(<QuickView onClose={onClose} />);
+    const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    screen.getByRole('dialog').dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(true);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   test('Tab is trapped inside the dialog', () => {
     openFromButton();
     const dialog = screen.getByRole('dialog');
@@ -147,6 +187,21 @@ describe('Quick View overlay', () => {
     );
     act(() => store.set({ quickView: true }));
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+    expect(store.get().quickView).toBe(false);
+    expect(store.get().selected).toBe('keep');
+  });
+
+  test('the panel skips an Esc another layer already handled, even with quickView false', () => {
+    store.set({ started: true });
+    act(() => select('keep'));
+    render(<Panel />);
+    const handled = (e: KeyboardEvent) => e.preventDefault();
+    document.addEventListener('keydown', handled, true);
+    try {
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+    } finally {
+      document.removeEventListener('keydown', handled, true);
+    }
     expect(store.get().quickView).toBe(false);
     expect(store.get().selected).toBe('keep');
   });

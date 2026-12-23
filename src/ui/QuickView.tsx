@@ -58,6 +58,13 @@ const SECTIONS: { id: string; title: string; body: () => ReactNode }[] = [
 const FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /**
+ * Where focus goes on close when nothing outside had it on open (?quickview=1
+ * mounts Quick View before the lazy splash): the splash, else the app's first control.
+ */
+const fallbackFocus = () =>
+  document.querySelector<HTMLElement>('#root .splash') ?? document.querySelector<HTMLElement>(`#root ${FOCUSABLE}`);
+
+/**
  * Keeps Tab inside `root` and gives Esc to `onClose`. Listens on the document in
  * the capture phase and marks Esc as handled, so the building panel's own Esc
  * (a window listener that skips handled events) never closes it as well.
@@ -104,15 +111,21 @@ export function QuickView({ onClose }: { onClose?: () => void }) {
   useModalKeys(root, onClose);
 
   // As a modal: take focus on open, hide the rest of the app, and give focus back on close.
+  // As the page: take focus too, since it is its own scroller and Space or PageDown
+  // only scroll the element that has focus.
   useEffect(() => {
-    if (!overlay) return;
+    if (!overlay) {
+      root.current?.focus({ preventScroll: true });
+      return;
+    }
     const opener = document.activeElement as HTMLElement | null;
     const app = document.getElementById('root');
     app?.setAttribute('inert', '');
     root.current?.focus({ preventScroll: true });
     return () => {
       app?.removeAttribute('inert');
-      if (opener && opener !== document.body && opener.isConnected) opener.focus({ preventScroll: true });
+      const back = opener && opener !== document.body && opener.isConnected ? opener : fallbackFocus();
+      back?.focus({ preventScroll: true });
     };
   }, [overlay]);
 
@@ -120,7 +133,8 @@ export function QuickView({ onClose }: { onClose?: () => void }) {
     <div
       ref={root}
       className={overlay ? 'qv qv--overlay' : 'qv qv--page'}
-      {...(overlay ? { role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'qv-eyebrow qv-title', tabIndex: -1 } : {})}
+      tabIndex={-1}
+      {...(overlay ? { role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'qv-eyebrow qv-title' } : {})}
     >
       <header className="qv-hero">
         <p id="qv-eyebrow" className="qv-hero__eyebrow">
