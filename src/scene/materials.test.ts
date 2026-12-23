@@ -17,7 +17,8 @@ describe('painted style', () => {
     await import('./buildings');
     expect(create.mock.calls.filter(([tag]) => tag === 'canvas')).toHaveLength(0);
     expect(warn.mock.calls.filter(([msg]) => !String(msg).includes('Multiple instances of Three.js'))).toEqual([]);
-  });
+    // Cold imports of three, drei and every model: slow when the whole suite runs in parallel.
+  }, 30_000);
 
   test('painted() is cached by its arguments', async () => {
     const { C, painted } = await import('./materials');

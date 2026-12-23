@@ -3,59 +3,74 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { MapControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { MapControls as MapControlsImpl } from 'three-stdlib';
-import { HOME_DIR, type Pose, type Vec3, clampTarget, flightStep, focusPose, homeFov, homePose, parkedPose } from '../camera';
-import { prefersReducedMotion, useStore } from '../store';
-import { buildingById } from '../village';
+import { type Framing, type Pose, type Vec3, clampTarget, flightStep, framedPose, homeFov, nextFraming, parkedPose } from '../camera';
+import { prefersReducedMotion, store, useStore } from '../store';
 
 const MIN_DIST = 12;
 const MAX_DIST = 60;
 
 const toVec3 = (v: THREE.Vector3): Vec3 => [v.x, v.y, v.z];
 
+interface Flight {
+  goal: Pose;
+  /** k = 1: reduced motion, or a reframe after a resize. */
+  instant: boolean;
+}
+
 /**
  * The camera: map-style controls (drag to pan, wheel or pinch to zoom; the
  * 45° look is fixed), the fly-in from the parked pose on start, and the
- * fly-to when a building is selected. Any drag or zoom cancels a flight.
- * Scene.tsx parks the camera at HOME_DIR·70 before start. The 60 zoom limit
- * (maxDistance) is set each frame, once the camera has come in from there.
+ * fly-to on every selection. Any drag or zoom cancels a flight and drops the
+ * framing; while something is framed (home or a building), a resize reframes
+ * it for the new screen. Scene.tsx parks the camera 70 out before start, past
+ * the 60 zoom limit, so maxDistance comes down to 60 once the camera is in.
  */
 export function CameraRig() {
   const controls = useRef<MapControlsImpl>(null);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
   const started = useStore((s) => s.started);
-  const selected = useStore((s) => s.selected);
-  const goal = useRef<Pose | null>(null);
-  const introDone = useRef(false);
-  /** False while the camera is parked or flying in from past the zoom limit. */
-  const limited = useRef(false);
+  const selectSeq = useStore((s) => s.selectSeq);
+  const flight = useRef<Flight | null>(null);
+  const framing = useRef<Framing>(null);
+  const seen = useRef({ started: false, selectSeq: 0 });
+  const viewport = useRef({ w: size.width, h: size.height });
 
-  // The field of view follows the screen shape.
+  // Touches refs only, so the effects below can leave it out of their deps.
+  const frame = (f: Framing, instant: boolean) => {
+    framing.current = f;
+    const goal = framedPose(f, viewport.current);
+    flight.current = goal ? { goal, instant } : null;
+  };
+
+  // Start and selections. Reads `selected` from the store, so only the start flag and the selection count trigger it.
+  useEffect(() => {
+    const s = store.get();
+    const next = nextFraming(s, seen.current);
+    seen.current = { started: s.started, selectSeq: s.selectSeq };
+    if (next !== undefined) frame(next, prefersReducedMotion());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `frame` only touches refs; `selected` is read from the store on purpose
+  }, [started, selectSeq]);
+
+  // The field of view follows the screen shape, and whatever is framed is reframed for the new screen.
   useEffect(() => {
     camera.fov = homeFov(size.width / size.height);
     camera.updateProjectionMatrix();
+    const resized = viewport.current.w !== size.width || viewport.current.h !== size.height;
+    viewport.current = { w: size.width, h: size.height };
+    if (resized && framing.current !== null) frame(framing.current, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `frame` only touches refs
   }, [camera, size.width, size.height]);
 
-  useEffect(() => {
-    if (!started) return;
-    const b = buildingById(selected);
-    if (b) {
-      goal.current = focusPose(b, HOME_DIR, camera.fov, { w: size.width, h: size.height });
-    } else if (!introDone.current) {
-      goal.current = homePose(size.width / size.height);
-    }
-    introDone.current = true;
-    // Deselecting leaves the camera where it is; a resize alone starts no flight.
-  }, [started, selected]);
-
-  // Aim the parked camera (Scene.tsx placed it) like the home view; a drag or zoom takes over from any flight.
+  // Aim the parked camera (Scene.tsx placed it) like the home view; a drag or zoom takes over.
   useEffect(() => {
     const c = controls.current;
     if (!c) return;
     c.target.set(...parkedPose().target);
     camera.lookAt(c.target);
     const cancel = () => {
-      goal.current = null;
+      flight.current = null;
+      framing.current = null;
     };
     c.addEventListener('start', cancel);
     return () => c.removeEventListener('start', cancel);
@@ -64,17 +79,17 @@ export function CameraRig() {
   useFrame((_, dt) => {
     const c = controls.current;
     if (!c) return;
-    // The parked pose (and the fly-in from it) sits past the zoom limit; the
-    // limit applies once the camera is in and the visitor has control.
-    if (!limited.current && started && (!goal.current || camera.position.distanceTo(c.target) <= MAX_DIST)) {
-      limited.current = true;
-    }
-    c.maxDistance = limited.current ? MAX_DIST : Infinity;
-    if (goal.current) {
-      const step = flightStep({ target: toVec3(c.target), position: toVec3(camera.position) }, goal.current, dt, prefersReducedMotion());
+    if (flight.current) {
+      const { goal, instant } = flight.current;
+      const step = flightStep({ target: toVec3(c.target), position: toVec3(camera.position) }, goal, dt, instant);
       c.target.set(...step.pose.target);
       camera.position.set(...step.pose.position);
-      if (step.done) goal.current = null;
+      if (step.done) flight.current = null;
+    }
+    // The zoom limit comes down to 60 once the camera is in, never snapping: if the
+    // fly-in was cancelled further out, it follows the camera in from there.
+    if (started && !flight.current) {
+      c.maxDistance = Math.max(MAX_DIST, Math.min(c.maxDistance, camera.position.distanceTo(c.target)));
     }
     // Keep the view over the island; the camera moves by the same correction.
     const t = toVec3(c.target);

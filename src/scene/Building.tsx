@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
-import { prefersReducedMotion, store, useStore } from '../store';
+import { prefersReducedMotion, select, store, useStore } from '../store';
 import { buildings, type BuildingDef } from '../village';
 import { advanceIntro, buildingPose, clickResponse, landedCount, squash, type Pose } from './anim';
 import { MODELS } from './buildings';
@@ -133,7 +133,7 @@ export function Building({ def, order }: { def: BuildingDef; order: number }) {
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     const r = clickResponse(e.delta, landedRef.current, reduced);
-    if (r.select) store.set({ selected: def.id });
+    if (r.select) select(def.id);
     if (r.squash) squashFrom.current = { at: clock.elapsedTime, amount: 1 };
     if (r.sparkles) setSparkles((n) => n + 1);
   };

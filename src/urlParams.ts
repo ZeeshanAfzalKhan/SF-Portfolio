@@ -1,4 +1,4 @@
-import { store } from './store';
+import { select, store } from './store';
 import { buildingById } from './village';
 
 /**
@@ -10,5 +10,5 @@ export function applyUrlParams(search: string): void {
   const params = new URLSearchParams(search);
   if (params.get('autostart') === '1') store.set({ started: true, startedAt: 0 });
   const id = params.get('select');
-  if (id && buildingById(id)) store.set({ selected: id });
+  if (id && buildingById(id)) select(id);
 }

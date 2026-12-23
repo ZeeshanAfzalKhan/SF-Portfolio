@@ -1,4 +1,4 @@
-import { ISLAND_HALF, type BuildingDef } from './village';
+import { buildingById, ISLAND_HALF, type BuildingDef } from './village';
 
 // Pure camera math (no three.js). Y is up. `camDir` is the unit vector from the
 // target to the camera, so camera position = target + camDir * distance.
@@ -176,4 +176,33 @@ const TARGET_MARGIN = 3;
 export function clampTarget(t: Vec3, half = ISLAND_HALF - TARGET_MARGIN): Vec3 {
   const c = (v: number) => Math.min(Math.max(v, -half), half);
   return [c(t[0]), t[1], c(t[2])];
+}
+
+/** What the camera is framing: the home view, a building id, or nothing (the visitor moved it). */
+export type Framing = 'home' | string | null;
+
+/** The pose for a framing on a screen of this size, at that screen's field of view (homeFov). */
+export function framedPose(framing: Framing, viewport: { w: number; h: number }): Pose | null {
+  const aspect = viewport.w / viewport.h;
+  if (framing === 'home') {
+    const { target, position } = homePose(aspect);
+    return { target, position };
+  }
+  const b = buildingById(framing);
+  return b ? focusPose(b, HOME_DIR, homeFov(aspect), viewport) : null;
+}
+
+/**
+ * Whether a store change starts a flight, and to what: on start, home (or the
+ * building already selected); after that, every new selection (selectSeq
+ * changed), even of the same building. Deselecting starts nothing.
+ */
+export function nextFraming(
+  state: { started: boolean; selected: string | null; selectSeq: number },
+  seen: { started: boolean; selectSeq: number },
+): Framing | undefined {
+  if (!state.started) return undefined;
+  if (!seen.started) return state.selected ?? 'home';
+  if (state.selectSeq !== seen.selectSeq && state.selected) return state.selected;
+  return undefined;
 }

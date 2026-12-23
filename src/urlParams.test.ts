@@ -14,9 +14,11 @@ describe('applyUrlParams', () => {
     expect(store.get().startedAt).toBe(0);
   });
 
-  test('select=<id> preselects a known building', () => {
+  test('select=<id> preselects a known building, counted as a selection', () => {
+    store.set({ selectSeq: 0 });
     applyUrlParams('?autostart=1&select=forge');
     expect(store.get().selected).toBe('forge');
+    expect(store.get().selectSeq).toBe(1);
   });
 
   test('unknown ids and other values are ignored', () => {

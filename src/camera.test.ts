@@ -10,11 +10,13 @@ import {
   dot,
   flightStep,
   focusPose,
+  framedPose,
   framingDistance,
   hiddenBehindKeep,
   homeFov,
   homePose,
   isClick,
+  nextFraming,
   parkedPose,
   rightOf,
   screenUpOf,
@@ -131,6 +133,49 @@ describe('home view', () => {
     expect(len(d)).toBeCloseTo(PARK_DISTANCE, 5);
     expect(PARK_DISTANCE).toBe(70);
     expect(dot(d, HOME_DIR) / len(d)).toBeCloseTo(1, 5);
+  });
+});
+
+describe('framedPose: the pose for what the camera frames, rebuilt for the current screen', () => {
+  const viewports = [{ w: 390, h: 844 }, { w: 844, h: 390 }, { w: 1440, h: 900 }];
+  test('a focused building’s base stays in view at the field of view for that screen', () => {
+    for (const vp of viewports) {
+      const a = vp.w / vp.h;
+      for (const b of buildings) {
+        const pose = framedPose(b.id, vp)!;
+        expect(pose).toEqual(focusPose(b, HOME_DIR, homeFov(a), vp));
+        const [x, y] = project([b.x, 0, b.z], pose, homeFov(a), a);
+        expect(Math.abs(x), `${b.id} at ${vp.w}×${vp.h}`).toBeLessThan(1);
+        expect(Math.abs(y), `${b.id} at ${vp.w}×${vp.h}`).toBeLessThan(1);
+      }
+    }
+  });
+  test('home is the home pose; nothing framed (after a pan) gives nothing', () => {
+    const { target, position } = homePose(844 / 390);
+    expect(framedPose('home', { w: 844, h: 390 })).toEqual({ target, position });
+    expect(framedPose(null, { w: 844, h: 390 })).toBeNull();
+    expect(framedPose('nope', { w: 844, h: 390 })).toBeNull();
+  });
+});
+
+describe('nextFraming: when the rig starts a flight', () => {
+  const idle = { started: false, selectSeq: 0 };
+  test('nothing before start', () => {
+    expect(nextFraming({ started: false, selected: 'forge', selectSeq: 1 }, idle)).toBeUndefined();
+  });
+  test('on start: home, or the building already selected', () => {
+    expect(nextFraming({ started: true, selected: null, selectSeq: 0 }, idle)).toBe('home');
+    expect(nextFraming({ started: true, selected: 'forge', selectSeq: 1 }, idle)).toBe('forge');
+  });
+  test('every selection flies, including the same building again', () => {
+    const seen = { started: true, selectSeq: 1 };
+    expect(nextFraming({ started: true, selected: 'forge', selectSeq: 2 }, seen)).toBe('forge');
+    expect(nextFraming({ started: true, selected: 'forge', selectSeq: 3 }, { started: true, selectSeq: 2 })).toBe('forge');
+  });
+  test('deselecting or an unchanged count starts no flight', () => {
+    const seen = { started: true, selectSeq: 2 };
+    expect(nextFraming({ started: true, selected: null, selectSeq: 2 }, seen)).toBeUndefined();
+    expect(nextFraming({ started: true, selected: 'forge', selectSeq: 2 }, seen)).toBeUndefined();
   });
 });
 

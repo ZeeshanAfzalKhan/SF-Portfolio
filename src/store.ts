@@ -4,6 +4,8 @@ import { useSyncExternalStore } from 'react';
 // renderer) read the same state without context bridging.
 export interface State {
   selected: string | null;
+  /** Counts selections, so selecting the already-selected building again still flies the camera. */
+  selectSeq: number;
   hovered: string | null;
   started: boolean;
   startedAt: number;
@@ -12,6 +14,7 @@ export interface State {
 
 let state: State = {
   selected: null,
+  selectSeq: 0,
   hovered: null,
   started: false,
   startedAt: 0,
@@ -33,6 +36,11 @@ export const store = {
     };
   },
 };
+
+/** Select a building (also when it is already selected). */
+export function select(id: string): void {
+  store.set({ selected: id, selectSeq: state.selectSeq + 1 });
+}
 
 export function useStore<T>(selector: (s: State) => T): T {
   return useSyncExternalStore(store.subscribe, () => selector(store.get()));

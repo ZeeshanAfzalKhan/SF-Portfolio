@@ -1,6 +1,6 @@
 import type { SyntheticEvent } from 'react';
 import { Html } from '@react-three/drei';
-import { store, useStore } from '../store';
+import { select, store, useStore } from '../store';
 import type { BuildingDef, BuildingKind } from '../village';
 
 /**
@@ -32,7 +32,7 @@ export function LabelButton({ def }: { def: BuildingDef }) {
       aria-label={`${def.name}, ${def.tag}`}
       onClick={(e) => {
         e.stopPropagation();
-        store.set({ selected: def.id });
+        select(def.id);
       }}
       onPointerMove={keep}
       onPointerDown={keep}
