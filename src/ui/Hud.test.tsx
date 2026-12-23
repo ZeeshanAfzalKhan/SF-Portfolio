@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { Hud } from './Hud';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Hint, Hud } from './Hud';
 import { store } from '../store';
 import { data, initials } from '../data';
 import { buildings } from '../village';
@@ -18,6 +19,8 @@ describe('Hud', () => {
     cleanup();
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    // jsdom has no scrollIntoView; a test may define it, so always take it away again.
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
   });
 
   test('renders nothing before the village starts', () => {
@@ -36,6 +39,17 @@ describe('Hud', () => {
     expect(container.textContent).not.toContain(data.personal.email);
     expect(container.innerHTML).not.toContain('mailto:');
     expect(container.innerHTML).not.toContain('tel:');
+  });
+
+  test('the player card says it opens The Keep, and does', () => {
+    mockMedia();
+    render(<Hud />);
+    const card = screen.getByRole('button', { name: new RegExp(data.personal.name) });
+    const describedBy = card.getAttribute('aria-describedby');
+    expect(describedBy).toBeTruthy();
+    expect(document.getElementById(describedBy!)?.textContent).toBe('Opens The Keep');
+    fireEvent.click(card);
+    expect(store.get().selected).toBe('keep');
   });
 
   test('the dock has one named button per building, in order, and a click selects it', () => {
@@ -69,7 +83,6 @@ describe('Hud', () => {
     render(<Hud />);
     act(() => store.set({ selected: 'forge' }));
     expect(scrolled).toEqual(['Web Forge']);
-    delete (Element.prototype as Partial<Element>).scrollIntoView;
   });
 
   test('resources show the Trailhead numbers, formatted, and open the Lookout', () => {
@@ -107,12 +120,22 @@ describe('Hud', () => {
     expect(resume.getAttribute('rel')).toContain('noopener');
   });
 
-  test('the hint toast is a status message that goes after 6 s', () => {
+  test('the hint’s status region mounts empty, so the text arriving after is announced', () => {
+    mockMedia();
+    // No effects run in a server render: this is the first committed markup.
+    const html = renderToStaticMarkup(<Hint />);
+    expect(html).toMatch(/<div class="hud-hint[^"]*" role="status"><\/div>/);
+  });
+
+  test('the hint toast is a status message that fades after 6 s, keeping its text through the fade', () => {
     mockMedia();
     render(<Hud />);
     const status = screen.getByRole('status');
     expect(status.textContent).toBe('Drag to explore · Scroll to zoom · Tap a building');
-    act(() => vi.advanceTimersByTime(6100));
+    act(() => vi.advanceTimersByTime(6050));
+    expect(status.className).toContain('is-hidden');
+    expect(status.textContent).toBe('Drag to explore · Scroll to zoom · Tap a building');
+    act(() => vi.advanceTimersByTime(1000));
     expect(status.textContent).toBe('');
   });
 

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Splash } from './Splash';
+import { Hud } from './Hud';
 import { store } from '../store';
 import { data, firstName } from '../data';
 import { mockMedia } from './testMedia';
@@ -41,6 +42,28 @@ describe('Splash', () => {
     render(<Splash />);
     fireEvent.click(screen.getByRole('button', { name: 'Enter village' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  test('focuses the dialog itself on mount, not the Enter button', () => {
+    mockMedia();
+    render(<Splash />);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.getAttribute('tabindex')).toBe('-1');
+    expect(document.activeElement).toBe(dialog);
+  });
+
+  test.each([false, true])('after Enter, focus moves into the HUD (the player card); reduced motion %s', (reduce) => {
+    mockMedia({ reduce });
+    render(
+      <>
+        <Splash />
+        <Hud />
+      </>,
+    );
+    const enter = screen.getByRole('button', { name: 'Enter village' });
+    enter.focus();
+    fireEvent.click(enter);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: new RegExp(data.personal.name) }));
   });
 
   test('is not shown when the village has already started (autostart)', () => {

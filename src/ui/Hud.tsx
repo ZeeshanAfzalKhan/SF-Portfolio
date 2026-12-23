@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { data, initials } from '../data';
 import { prefersReducedMotion, select, store, useStore } from '../store';
-import { buildings, type BuildingKind } from '../village';
+import { buildingById, buildings, type BuildingKind } from '../village';
 import { useCountUp } from './useCountUp';
 
 const DOCK_ICONS: Record<BuildingKind, LucideIcon> = {
@@ -42,20 +42,27 @@ const RESOURCES: { label: string; value: number; icon: LucideIcon; tone: string 
   { label: 'Superbadges', value: t.superbadgeCount, icon: Medal, tone: 'red' },
 ];
 
+const KEEP_NAME = buildingById('keep')!.name;
+
 const HINT_MS = 6000;
+/** Matches the .hud-hint opacity transition in styles.css. */
+const HINT_FADE_MS = 400;
 const coarsePointer = () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
 
 const formatCount = (n: number) => n.toLocaleString('en-US');
 
 function PlayerCard() {
   return (
-    <button type="button" className="hud-card" onClick={() => select('keep')}>
+    <button type="button" className="hud-card" aria-describedby="hud-card-opens" onClick={() => select('keep')}>
       <span className="hud-card__shield" aria-hidden="true">
         {initials}
       </span>
       <span className="hud-card__body">
         <span className="hud-card__name">{data.personal.name}</span>
         <span className="hud-card__title">{data.personal.title}</span>
+      </span>
+      <span id="hud-card-opens" className="sr-only">
+        Opens {KEEP_NAME}
       </span>
     </button>
   );
@@ -136,17 +143,29 @@ function Actions() {
   );
 }
 
-/** A first-visit hint, announced politely and gone after 6 s. */
-function Hint() {
-  const [show, setShow] = useState(true);
+type HintPhase = 'empty' | 'shown' | 'fading' | 'gone';
+
+/**
+ * A first-visit hint. The status region mounts empty and the text arrives in an
+ * effect, so screen readers announce it; after 6 s it fades, keeping its text
+ * until the fade has finished.
+ */
+export function Hint() {
+  const [phase, setPhase] = useState<HintPhase>('empty');
   useEffect(() => {
-    const id = setTimeout(() => setShow(false), HINT_MS);
-    return () => clearTimeout(id);
+    setPhase('shown');
+    const fade = setTimeout(() => setPhase('fading'), HINT_MS);
+    const clear = setTimeout(() => setPhase('gone'), HINT_MS + (prefersReducedMotion() ? 0 : HINT_FADE_MS));
+    return () => {
+      clearTimeout(fade);
+      clearTimeout(clear);
+    };
   }, []);
   const zoom = coarsePointer() ? 'Pinch to zoom' : 'Scroll to zoom';
+  const hasText = phase === 'shown' || phase === 'fading';
   return (
-    <div className={show ? 'hud-hint' : 'hud-hint is-hidden'} role="status">
-      {show ? `Drag to explore · ${zoom} · Tap a building` : ''}
+    <div className={phase === 'shown' ? 'hud-hint' : hasText ? 'hud-hint is-hidden' : 'hud-hint is-hidden is-empty'} role="status">
+      {hasText ? `Drag to explore · ${zoom} · Tap a building` : ''}
     </div>
   );
 }
