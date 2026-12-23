@@ -14,7 +14,7 @@ export function Section({ title, icon: Icon, children }: { title: string; icon?:
   );
 }
 
-/** A chunky link pill that opens in a new tab (or downloads, for the resume). */
+/** A chunky link pill that opens in a new tab. */
 export function LinkPill({ href, icon: Icon, children }: { href: string; icon: LucideIcon; children: ReactNode }) {
   return (
     <a className="pnl-link" href={href} target="_blank" rel="noopener noreferrer">

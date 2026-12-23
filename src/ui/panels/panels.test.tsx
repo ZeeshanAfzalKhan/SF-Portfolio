@@ -259,9 +259,45 @@ describe('panel shell', () => {
   });
 
   test('styles.css matches the camera’s panel geometry', () => {
-    expect(css).toContain(`--panel-w: ${PANEL_W}px`);
-    expect(css).toContain(`--sheet-h: ${Math.round(SHEET_FRACTION * 100)}dvh`);
-    expect(css).toContain(`@media (min-width: ${DESKTOP_MIN_W}px)`);
-    expect(css).toContain(`@media (max-width: ${DESKTOP_MIN_W - 1}px)`);
+    expect(css).toContain(`--panel-w: ${PANEL_W}px;`);
+    // One number feeds both the dvh height and its vh fallback.
+    expect(css).toContain(`--sheet-pct: ${Math.round(SHEET_FRACTION * 100)};`);
+    expect(css).toContain('height: calc(var(--sheet-pct) * 1vh);');
+    expect(css).toContain('height: calc(var(--sheet-pct) * 1dvh);');
+    // The breakpoints of the panel's own drawer and sheet blocks.
+    const drawer = /@media \(min-width: (\d+)px\) \{\s*\.panel \{/.exec(css);
+    const sheet = /@media \(max-width: (\d+)px\) \{\s*\.panel \{/.exec(css);
+    expect(Number(drawer?.[1])).toBe(DESKTOP_MIN_W);
+    expect(Number(sheet?.[1])).toBe(DESKTOP_MIN_W - 1);
+  });
+
+  test('the header has a Quick View button, so the full text stays one click away under the phone sheet', () => {
+    render(<Panel />);
+    act(() => select('post'));
+    fireEvent.click(screen.getByRole('button', { name: 'Quick View' }));
+    expect(store.get().quickView).toBe(true);
+  });
+
+  test('Esc leaves the panel open while Quick View is up, or while typing', () => {
+    render(<Panel />);
+    act(() => select('guild'));
+    act(() => store.set({ quickView: true }));
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(store.get().selected).toBe('guild');
+    act(() => store.set({ quickView: false }));
+    fireEvent.keyDown(window, { key: 'Escape', isComposing: true });
+    expect(store.get().selected).toBe('guild');
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    fireEvent.keyDown(input, { key: 'Escape' });
+    input.remove();
+    expect(store.get().selected).toBe('guild');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(store.get().selected).toBeNull();
+  });
+
+  test('the Workshop tab panel is focusable', () => {
+    render(<ProjectPanel def={buildingById('workshop')!} />);
+    expect(screen.getByRole('tabpanel').getAttribute('tabindex')).toBe('0');
   });
 });

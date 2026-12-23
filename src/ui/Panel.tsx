@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { ScrollText, X } from 'lucide-react';
 import { prefersReducedMotion, store, useStore } from '../store';
 import { buildingById, type BuildingDef } from '../village';
 import { DOCK_ICONS } from './Hud';
@@ -7,6 +7,9 @@ import { PANELS } from './panels';
 
 /** Slide-out length; matches .panel.is-leaving in styles.css. */
 export const SLIDE_MS = 220;
+
+const isTyping = (t: EventTarget | null) =>
+  t instanceof HTMLElement && (t.isContentEditable || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA');
 
 const dockButton = (name: string) =>
   Array.from(document.querySelectorAll<HTMLElement>('.hud-dock__btn')).find((b) => b.getAttribute('aria-label') === name) ?? null;
@@ -62,7 +65,10 @@ export function Panel() {
   useEffect(() => {
     if (!shownId) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented) close();
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+      // Esc belongs to a field being typed in, or to Quick View while it is open.
+      if (isTyping(e.target) || store.get().quickView) return;
+      close();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -89,7 +95,11 @@ export function Panel() {
           </h2>
           <span className="panel__tag">{shown.tag}</span>
         </div>
-        <button type="button" className="panel__close" aria-label={`Close ${shown.name}`} onClick={close}>
+        {/* The sheet covers the HUD's Quick View on phones, so the full text stays one click away here (CSS shows it below 900 px). */}
+        <button type="button" className="panel__btn panel__quick" aria-label="Quick View" onClick={() => store.set({ quickView: true })}>
+          <ScrollText size={20} strokeWidth={2.5} aria-hidden="true" />
+        </button>
+        <button type="button" className="panel__btn panel__close" aria-label={`Close ${shown.name}`} onClick={close}>
           <X size={22} strokeWidth={3} aria-hidden="true" />
         </button>
       </header>

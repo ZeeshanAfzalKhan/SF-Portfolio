@@ -97,7 +97,7 @@ export function ProjectPanel(_: { def: BuildingDef }) {
           </button>
         ))}
       </div>
-      <div className="pnl-project" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${active}`}>
+      <div className="pnl-project" role="tabpanel" tabIndex={0} id={`${id}-panel`} aria-labelledby={`${id}-tab-${active}`}>
         <ProjectBody key={active} project={data.projects[active]} />
       </div>
     </>
