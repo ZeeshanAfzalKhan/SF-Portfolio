@@ -10,7 +10,7 @@
 
 **Spec:** None written. The user skipped the design step and asked straight for a plan, so the **Design** section below stands in for the spec. Content source: `Portfolio/portfolio_data.json`.
 
-## Status — Tasks 1–9 done; Task 10 in progress (2026-12-24)
+## Status — Tasks 1–10 done; Task 11 in progress (2026-12-24)
 
 **Done and reviewed** on branch `feat/3d-village` in the `3dportfolio` git repo:
 
@@ -29,6 +29,7 @@
 | 7. Camera rig | `103caee`, `36e931a` | clean after 1 fix round (re-select flies again; reframe on resize) |
 | 8. Villagers | `9d55b34` | approved |
 | 9. Splash and HUD | `fab638f`, `58dd3ff`, `6bdd693` | clean after 1 fix round (bottom row at mid widths; focus and hint polish) |
+| 10. Building panels | `7489d89`, `614fb46` | clean after 1 fix round (Quick View reachable from the phone sheet) |
 | 6A. One Project Workshop for all projects; Trophy Monument moved into view (your request) | `0277202`, `72b5731` | approved |
 
 **You approved the look on 2026-12-19:** square island, chunkier painted buildings, everything on open grass with no visible paths.
@@ -491,7 +492,7 @@ test('easings hit the endpoints', () => {
 - [ ] **Step 3: Verify.** Run `npm run build`, then take splash and `?autostart=1` screenshots at both sizes. Expected: nothing overlaps; the dock scrolls sideways on mobile.
 - [ ] **Step 4: Commit:** "feat: splash and HUD".
 
-### Task 10: Building panels
+### Task 10: Building panels — DONE (`7489d89`, `614fb46`)
 
 > **Changed by A17 (your request):** there is no panel per hut. `PANELS.workshop` is one **Workshop panel** that lists every project from `data.projects` (name, dates, tech chips, links; sections without data are left out, as in edge case 1), as stacked cards or tabs. Drop the prev/next between huts. The About panel's "See projects" button opens `workshop`. Rewrite the `project panel omits missing fields` test against the Workshop panel. `shortProjectName` is unused now; use it for tab titles, or remove it with its test.
 
@@ -535,6 +536,8 @@ test('trailhead hides empty certifications', () => {
 - [ ] **Step 5: Commit:** "feat: building panels".
 
 ### Task 11: Quick View, WebGL fallback and accessibility
+
+> **Carried from Tasks 9–10:** `quickView: true` is set by the splash, the HUD and the phone panel header; nothing renders it yet. Quick View must sit above the panel (z > 55) and the splash (60), and handle its own Esc: Panel ignores Esc while `quickView` is true. Phone panel buttons are 38 px; raise them to 44 if the header allows.
 
 **Files:**
 - Create: `src/ui/QuickView.tsx`, `src/webgl.ts`
