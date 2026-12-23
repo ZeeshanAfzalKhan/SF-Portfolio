@@ -10,7 +10,7 @@
 
 **Spec:** None written. The user skipped the design step and asked straight for a plan, so the **Design** section below stands in for the spec. Content source: `Portfolio/portfolio_data.json`.
 
-## Status — paused after Task 6 (and 6A), 2026-12-19; resume at Task 7
+## Status — Tasks 1–6A done; Task 7 in progress (2026-12-23)
 
 **Done and reviewed** on branch `feat/3d-village` in the `3dportfolio` git repo:
 
