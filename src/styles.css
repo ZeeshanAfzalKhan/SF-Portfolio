@@ -66,20 +66,633 @@ body {
   }
 }
 
+/* Phones: smaller name-only labels, so they crowd each other far less in portrait.
+   The tag stays in the button's accessible name. */
 @media (max-width: 600px) {
   .building-label {
-    gap: 5px;
-    padding: 3px 4px 3px 9px;
-    font-size: 13px;
+    gap: 0;
+    padding: 2px 7px 3px;
+    border-width: 1.5px;
+    font-size: 11px;
+    letter-spacing: 0.01em;
   }
   .building-label__tag {
-    padding: 1px 6px 2px;
-    font-size: 10px;
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .building-label {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ───────────── Splash and HUD ───────────── */
+:root {
+  --wood: #7a4a26;
+  --wood-dark: #5e3619;
+  --parchment: #fdf3dc;
+  --parchment-deep: #f3e2bb;
+  --ink: #3b2414;
+  --go: #6cc04a;
+  --go-hover: #7fd25c;
+  --go-dark: #3f8a2a;
+  --sf: #0176d3;
+  --sf-bright: #00a1e0;
+  --teal: #00d1b2;
+  --gold: #f6c443;
+  --plank: repeating-linear-gradient(180deg, transparent 0 15px, rgba(59, 36, 20, 0.28) 15px 17px),
+    linear-gradient(180deg, #8d5830, var(--wood) 60%, var(--wood-dark));
+}
+
+/* Chunky press-down buttons. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 5px 0 var(--ink);
+  color: var(--ink);
+  font: 17px/1 'Lilita One', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--ink);
+}
+.btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+.btn--go {
+  background: linear-gradient(180deg, #8ad866, var(--go) 55%, #5aae3a);
+  box-shadow: inset 0 -4px 0 var(--go-dark), 0 5px 0 var(--ink);
+}
+.btn--go:hover {
+  background: linear-gradient(180deg, #9be47a, var(--go-hover) 55%, #66bb45);
+  box-shadow: inset 0 -4px 0 var(--go-dark), 0 7px 0 var(--ink);
+}
+.btn--go:active {
+  box-shadow: inset 0 -2px 0 var(--go-dark), 0 2px 0 var(--ink);
+}
+.btn--parchment {
+  background: linear-gradient(180deg, #fffaf0, var(--parchment) 55%, var(--parchment-deep));
+}
+
+/* Focus: a dark ring with a white halo, readable on sky, grass, wood and parchment. */
+.splash :focus-visible,
+.hud :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px #fff;
+}
+
+/* Splash: a hanging wooden sign on a parchment card, over the far view of the island. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 45%, rgba(24, 14, 6, 0) 25%, rgba(24, 14, 6, 0.28) 65%, rgba(24, 14, 6, 0.62) 100%);
+  transition: opacity 450ms ease-out;
+}
+.splash.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+.splash__card {
+  position: relative;
+  width: min(540px, 100%);
+  box-sizing: border-box;
+  padding: 0 28px 22px;
+  border: 4px solid var(--ink);
+  border-radius: 26px;
+  background: radial-gradient(ellipse at 50% 0%, #fffaf0, var(--parchment) 60%, var(--parchment-deep));
+  box-shadow: 0 8px 0 var(--ink), 0 26px 50px rgba(24, 14, 6, 0.4);
+  text-align: center;
+  transition: transform 450ms cubic-bezier(0.4, 0, 0.2, 1);
+  animation: splash-in 560ms cubic-bezier(0.34, 1.56, 0.64, 1) 150ms backwards;
+}
+.splash.is-leaving .splash__card {
+  transform: translateY(-14px) scale(1.04);
+}
+.splash__title {
+  position: relative;
+  display: inline-block;
+  margin: -34px 0 16px;
+  padding: 12px 24px 14px;
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  background: var(--plank);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.18), 0 6px 0 var(--ink);
+  color: #fff;
+  font: clamp(28px, 7.4vw, 42px) / 1 'Lilita One', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  text-shadow: 0 3px 0 var(--ink);
+  transform: rotate(-1.5deg);
+}
+/* Nail heads in the sign's corners. */
+.splash__title::before,
+.splash__title::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e9d3a6, #8f7650 60%, var(--ink));
+}
+.splash__title::before {
+  left: 9px;
+}
+.splash__title::after {
+  right: 9px;
+}
+@media (min-width: 601px) {
+  .splash__title {
+    white-space: nowrap;
+  }
+}
+.splash__role {
+  margin: 0 auto 20px;
+  max-width: 34ch;
+  color: var(--ink);
+  font: 800 17px/1.35 'Nunito', system-ui, sans-serif;
+  text-wrap: balance;
+}
+.splash__enter {
+  display: flex;
+  width: 100%;
+  padding: 15px 24px 17px;
+  border-width: 4px;
+  border-radius: 18px;
+  font-size: 26px;
+}
+.splash__quick {
+  margin-top: 14px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--wood);
+  font: 800 15px/1.2 'Nunito', system-ui, sans-serif;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.splash__quick:hover {
+  color: var(--ink);
+}
+@keyframes splash-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.92);
+  }
+}
+
+/* HUD: the layer lets drags through to the canvas; only its controls catch the pointer. */
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  pointer-events: none;
+  font-family: 'Nunito', system-ui, sans-serif;
+}
+.hud button,
+.hud a,
+.hud-dock {
+  pointer-events: auto;
+}
+.hud-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  animation: hud-drop 420ms cubic-bezier(0.34, 1.4, 0.64, 1) 250ms backwards;
+}
+.hud-bottom {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 12px;
+  animation: hud-rise 420ms cubic-bezier(0.34, 1.4, 0.64, 1) 350ms backwards;
+}
+
+/* Player card: a Salesforce-blue shield on a wood-and-parchment plate. */
+.hud-card {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hud-card__shield {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 60px;
+  height: 68px;
+  box-sizing: border-box;
+  border: 4px solid var(--ink);
+  border-radius: 14px 14px 50% 50% / 14px 14px 62% 62%;
+  background: linear-gradient(160deg, #1b96ff, var(--sf) 55%, #014486);
+  box-shadow: inset 0 0 0 3px var(--gold), 0 4px 0 var(--ink);
+  color: #fff;
+  font: 25px/1 'Lilita One', system-ui, sans-serif;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 0 var(--ink);
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hud-card:hover .hud-card__shield {
+  transform: rotate(-6deg) scale(1.06);
+}
+.hud-card__body {
+  display: flex;
+  flex-direction: column;
+  margin-left: -16px;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--parchment);
+  box-shadow: 0 4px 0 var(--ink);
+}
+.hud-card__name {
+  padding: 6px 14px 6px 24px;
+  background: var(--plank);
+  color: #fff;
+  font: 19px/1 'Lilita One', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 0 var(--ink);
+  white-space: nowrap;
+}
+.hud-card__title {
+  padding: 4px 14px 5px 24px;
+  color: var(--ink);
+  font: 800 13px/1.2 'Nunito', system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+/* Resource bars: dark trays with a value, a label and a round icon at the end. */
+.hud-resources {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.hud-res {
+  display: flex;
+  align-items: center;
+  min-width: 176px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hud-res__text {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-right: -14px;
+  padding: 5px 22px 5px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 999px 0 0 999px;
+  background: linear-gradient(180deg, rgba(58, 36, 20, 0.92), rgba(30, 18, 9, 0.92));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12), 0 3px 0 var(--ink);
+  transition: border-color 140ms ease-out;
+}
+.hud-res__value {
+  color: #fff;
+  font: 19px/1 'Lilita One', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+.hud-res__label {
+  color: #f3dfb8;
+  font: 800 10px/1 'Nunito', system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.hud-res__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 3px 0 var(--ink);
+  color: var(--ink);
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hud-res__icon--gold {
+  background: var(--gold);
+}
+.hud-res__icon--teal {
+  background: var(--teal);
+}
+.hud-res__icon--blue {
+  background: var(--sf-bright);
+}
+.hud-res__icon--red {
+  background: #f07a5c;
+}
+.hud-res:hover .hud-res__text {
+  border-color: var(--gold);
+}
+.hud-res:hover .hud-res__icon {
+  transform: scale(1.12) rotate(-8deg);
+}
+
+/* Dock: round building buttons on a wooden tray. */
+.hud-dock {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  gap: 8px;
+  padding: 9px 12px 11px;
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  background: var(--plank);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.16), 0 6px 0 var(--ink), 0 14px 26px rgba(24, 14, 6, 0.3);
+}
+.hud-dock__btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #fffaf0, var(--parchment) 55%, var(--parchment-deep));
+  box-shadow: inset 0 -4px 0 rgba(122, 74, 38, 0.25), 0 4px 0 var(--ink);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 120ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.hud-dock__btn:hover {
+  transform: translateY(-4px);
+  box-shadow: inset 0 -4px 0 rgba(122, 74, 38, 0.25), 0 7px 0 var(--ink);
+}
+.hud-dock__btn:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 -2px 0 rgba(122, 74, 38, 0.25), 0 1px 0 var(--ink);
+}
+.hud-dock__btn.is-current {
+  background: radial-gradient(circle at 50% 35%, #ffe79a, var(--gold) 60%, #e0a92a);
+  box-shadow: inset 0 -4px 0 rgba(122, 74, 38, 0.3), 0 4px 0 var(--ink), 0 0 0 3px #fff;
+}
+.hud-dock .hud-dock__btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: inset 0 -4px 0 rgba(122, 74, 38, 0.25), 0 4px 0 var(--ink), 0 0 0 8px var(--ink);
+}
+.hud-dock__tip {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  padding: 5px 10px 6px;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  background: var(--parchment);
+  box-shadow: 0 3px 0 var(--ink);
+  color: var(--ink);
+  font: 15px/1 'Lilita One', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 120ms ease-out, transform 120ms ease-out;
+}
+.hud-dock__btn:hover .hud-dock__tip,
+.hud-dock__btn:focus-visible .hud-dock__tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Quick View and Resume, bottom-left. */
+.hud-actions {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  display: flex;
+  gap: 10px;
+  padding-bottom: 6px;
+}
+
+/* First-visit hint toast, above the dock. */
+.hud-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 118px;
+  padding: 8px 16px 9px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: rgba(30, 18, 9, 0.86);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+  color: #fff;
+  font: 800 14px/1.2 'Nunito', system-ui, sans-serif;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: opacity 400ms ease-out, visibility 0s linear 400ms;
+  animation: hint-in 400ms ease-out 900ms backwards;
+}
+.hud-hint.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@keyframes hud-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+@keyframes hud-rise {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+
+/* Tooltips need a hover; touch screens use the labels and aria names instead. */
+@media (hover: none) {
+  .hud-dock__tip {
+    display: none;
+  }
+}
+
+/* Tablets and phones: actions above the dock, which scrolls sideways if it must. */
+@media (max-width: 860px) {
+  .hud-bottom {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .hud-actions {
+    padding-bottom: 0;
+  }
+  .hud-dock {
+    align-self: center;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+  }
+  .hud-dock::-webkit-scrollbar {
+    display: none;
+  }
+  .hud-dock__btn {
+    scroll-snap-align: center;
+  }
+  .hud-dock__btn:hover {
+    transform: none;
+  }
+  .hud-dock__tip {
+    display: none;
+  }
+  .hud-hint {
+    bottom: 160px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hud {
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  .hud-top {
+    gap: 8px;
+  }
+  .hud-card__shield {
+    width: 46px;
+    height: 52px;
+    border-width: 3px;
+    font-size: 19px;
+  }
+  .hud-card__body {
+    margin-left: -12px;
+  }
+  .hud-card__name {
+    padding: 5px 10px 5px 18px;
+    font-size: 15px;
+  }
+  .hud-card__title {
+    padding: 3px 10px 4px 18px;
+    font-size: 11px;
+  }
+  .hud-resources {
+    align-items: stretch;
+    gap: 6px;
+  }
+  .hud-res {
+    min-width: 0;
+  }
+  .hud-res__text {
+    gap: 4px;
+    margin-right: -12px;
+    padding: 4px 17px 4px 10px;
+    border-width: 2.5px;
+  }
+  .hud-res__value {
+    font-size: 15px;
+  }
+  .hud-res__label {
+    font-size: 9px;
+    letter-spacing: 0.04em;
+  }
+  .hud-res__icon {
+    width: 30px;
+    height: 30px;
+    border-width: 2.5px;
+  }
+  .hud-res__icon svg {
+    width: 15px;
+    height: 15px;
+  }
+  /* Sized so the seventh button is cut off at the edge, which shows the tray scrolls. */
+  .hud-dock {
+    gap: 10px;
+    padding: 7px 8px 9px;
+    border-radius: 20px;
+  }
+  .hud-dock__btn {
+    width: 44px;
+    height: 44px;
+  }
+  .hud-dock__btn svg {
+    width: 20px;
+    height: 20px;
+  }
+  .hud-actions .btn {
+    padding: 8px 12px 9px;
+    font-size: 15px;
+  }
+  .hud-hint {
+    bottom: 140px;
+    max-width: calc(100vw - 40px);
+    box-sizing: border-box;
+    font-size: 13px;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash,
+  .splash__card,
+  .hud-top,
+  .hud-bottom,
+  .hud-hint,
+  .btn,
+  .hud-card__shield,
+  .hud-res__icon,
+  .hud-res__text,
+  .hud-dock__btn,
+  .hud-dock__tip {
     animation: none;
     transition: none;
   }
