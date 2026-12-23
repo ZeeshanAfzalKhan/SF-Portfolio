@@ -117,9 +117,10 @@ export function flightStep(cur: Pose, goal: Pose, dt: number, reduced: boolean):
   return { pose, done: false };
 }
 
-const PANEL_W = 420;
-const DESKTOP_MIN_W = 900;
-const SHEET_FRACTION = 0.55;
+/** Building panel geometry (src/ui/Panel.tsx and styles.css follow these): a 420 px right drawer from 900 px wide, a bottom sheet 55% of the height below that. */
+export const PANEL_W = 420;
+export const DESKTOP_MIN_W = 900;
+export const SHEET_FRACTION = 0.55;
 
 export function focusPose(
   b: BuildingDef,

@@ -22,7 +22,8 @@ import { prefersReducedMotion, select, store, useStore } from '../store';
 import { buildingById, buildings, type BuildingKind } from '../village';
 import { useCountUp } from './useCountUp';
 
-const DOCK_ICONS: Record<BuildingKind, LucideIcon> = {
+/** One icon per building kind: the dock buttons and the panel headers. */
+export const DOCK_ICONS: Record<BuildingKind, LucideIcon> = {
   keep: Castle,
   guild: Briefcase,
   workshop: Wrench,
@@ -177,9 +178,11 @@ export function Hint() {
  */
 export function Hud() {
   const started = useStore((s) => s.started);
+  // A building panel is open: on wide screens the HUD shrinks to the left of the drawer (styles.css).
+  const panelOpen = useStore((s) => buildingById(s.selected) !== null);
   if (!started) return null;
   return (
-    <div className="hud">
+    <div className={panelOpen ? 'hud has-panel' : 'hud'}>
       <div className="hud-top">
         <PlayerCard />
         <Resources run={started} />

@@ -80,9 +80,9 @@ export function formatRange(start?: string, end?: string): string {
   return start ? `${formatMonth(start)} – ${formatMonth(end)}` : formatMonth(end);
 }
 
-/** "Memoir – A Daily Journal" -> "Memoir" */
+/** "Memoir: A Daily Journal" (or "Memoir – A Daily Journal") -> "Memoir", for tab titles. */
 export function shortProjectName(name: string): string {
-  return name.split(/\s[–-]\s/)[0];
+  return name.split(/:\s|\s[–-]\s/)[0];
 }
 
 export const initials = data.personal.name

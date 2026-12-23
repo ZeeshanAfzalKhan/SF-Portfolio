@@ -14,6 +14,8 @@ describe('data helpers', () => {
   test('shortProjectName', () => {
     expect(shortProjectName('Memoir – A Daily Journal')).toBe('Memoir');
     expect(shortProjectName('Portfolio with Dashboard')).toBe('Portfolio with Dashboard');
+    expect(shortProjectName('Memoir: A Daily Journal')).toBe('Memoir');
+    expect(shortProjectName('Uber Clone: Ride Hailing App')).toBe('Uber Clone');
   });
   test('identity comes from the JSON', () => {
     expect(initials).toBe('ZK');
