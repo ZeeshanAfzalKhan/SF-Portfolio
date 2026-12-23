@@ -25,6 +25,12 @@ export interface BuildingDef {
   footprint: number;
   /** Where the floating label sits. */
   height: number;
+  /**
+   * How far from the centre a visitor stops at the door, when the model's front
+   * is well inside its footprint (a deep plinth with a porch). Defaults to just
+   * outside the footprint.
+   */
+  door?: number;
 }
 
 /** Half the side of the square grass slab (34×34), before the edge wobble. */
@@ -56,8 +62,8 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 // holds experience, projects, achievements and contact.
 export const buildings: BuildingDef[] = [
   { id: 'keep', kind: 'keep', name: 'The Keep', tag: 'About me', x: 0, z: 0, rotation: 0, footprint: 3.9, height: 9.4 },
-  place({ id: 'guild', kind: 'guild', name: 'Guild Hall', tag: plural(data.experience.length, 'role'), footprint: 3.05, height: 4.6 }, 9.5, 10),
-  place({ id: 'workshop', kind: 'workshop', name: 'Project Workshop', tag: plural(data.projects.length, 'project'), footprint: 2.6, height: 5.6 }, 11, 50),
+  place({ id: 'guild', kind: 'guild', name: 'Guild Hall', tag: plural(data.experience.length, 'role'), footprint: 3.05, height: 4.6, door: 1.95 }, 9.5, 10),
+  place({ id: 'workshop', kind: 'workshop', name: 'Project Workshop', tag: plural(data.projects.length, 'project'), footprint: 2.6, height: 5.6, door: 1.7 }, 11, 50),
   place({ id: 'monument', kind: 'monument', name: 'Trophy Monument', tag: plural(data.achievements.length, 'achievement'), footprint: 1.6, height: 4.9 }, 9.5, 80),
   place({ id: 'post', kind: 'post', name: 'Messenger Post', tag: 'Contact', footprint: 1.6, height: 3.4 }, 10, 128),
   place({ id: 'spire', kind: 'spire', name: 'Salesforce Spire', tag: plural(skillCount(s.salesforce), 'skill'), footprint: 1.7, height: 9.6 }, 9.5, 165),
@@ -71,7 +77,7 @@ export const buildingById = (id: string | null) => buildings.find((b) => b.id ==
 /** Point on the path just in front of a building's door. */
 export function doorPoint(b: BuildingDef): [number, number] {
   const len = Math.hypot(b.x, b.z) || 1;
-  const d = len - b.footprint - 0.2;
+  const d = len - (b.door ?? b.footprint + 0.2);
   return [(b.x / len) * d, (b.z / len) * d];
 }
 

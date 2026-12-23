@@ -6,6 +6,7 @@ import { Decor } from './Decor';
 import { Clouds } from './Clouds';
 import { Buildings } from './Building';
 import { CameraRig } from './CameraRig';
+import { Villagers } from './Villagers';
 
 const SKY = '#9fdcff';
 
@@ -47,6 +48,7 @@ export function World() {
       <Nature />
       <Decor />
       <Buildings />
+      <Villagers count={6} />
       <Clouds />
       <CameraRig />
     </>

@@ -34,4 +34,16 @@ describe('door points', () => {
     for (const b of buildings.filter((x) => x.kind !== 'keep'))
       expect(Math.hypot(...doorPoint(b))).toBeLessThan(Math.hypot(b.x, b.z));
   });
+
+  // Front edges of the models' plinths (GuildHall.tsx, ProjectWorkshop.tsx), from the building's centre.
+  test.each([
+    ['guild', 1.52],
+    ['workshop', 1.25],
+  ])('the %s door point is just in front of its plinth, not out on the lawn', (id, front) => {
+    const b = buildingById(id)!;
+    const [x, z] = doorPoint(b);
+    const fromCentre = Math.hypot(x - b.x, z - b.z);
+    expect(fromCentre).toBeGreaterThan(front + 0.3);
+    expect(fromCentre).toBeLessThan(front + 0.6);
+  });
 });
