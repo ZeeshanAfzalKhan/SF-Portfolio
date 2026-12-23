@@ -8,8 +8,11 @@ import { LinkPill, Section } from './parts';
 const p = data.personal;
 const clients = data.experience[0]?.projects ?? [];
 
-/** The Keep: who I am, what I work on now, where to find me, and the way on to projects and contact. */
-export function AboutPanel(_: { def: BuildingDef }) {
+/**
+ * The Keep: who I am, what I work on now, where to find me, and the way on to projects and contact.
+ * Quick View leaves out the two buttons, which select buildings in the village.
+ */
+export function AboutPanel({ actions = true }: { def: BuildingDef; actions?: boolean }) {
   return (
     <>
       <div className="pnl-hero">
@@ -35,14 +38,16 @@ export function AboutPanel(_: { def: BuildingDef }) {
           <LinkPill href={p.links.resumeFile} icon={FileText}>Resume</LinkPill>
         </div>
       </Section>
-      <div className="pnl-actions">
-        <button type="button" className="btn btn--go" onClick={() => select('workshop')}>
-          See projects
-        </button>
-        <button type="button" className="btn btn--parchment" onClick={() => select('post')}>
-          Get in touch
-        </button>
-      </div>
+      {actions && (
+        <div className="pnl-actions">
+          <button type="button" className="btn btn--go" onClick={() => select('workshop')}>
+            See projects
+          </button>
+          <button type="button" className="btn btn--parchment" onClick={() => select('post')}>
+            Get in touch
+          </button>
+        </div>
+      )}
     </>
   );
 }

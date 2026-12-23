@@ -3,7 +3,7 @@ import { ExternalLink, Flag, Github, Lightbulb, ListChecks, Target } from 'lucid
 import { data, shortProjectName, type Project } from '../../data';
 import type { BuildingDef } from '../../village';
 import { Chips } from '../Chips';
-import { LinkPill, Section } from './parts';
+import { LinkPill, Section, SectionLevel } from './parts';
 
 function ProjectBody({ project }: { project: Project }) {
   const { github, liveDemo, problem, outcome, overview, features } = project;
@@ -57,10 +57,30 @@ const KEYS: Record<string, (active: number, n: number) => number> = {
 };
 
 /**
- * Project Workshop (A17): every project in one panel, as tabs titled with the
- * short project name. Arrow keys, Home and End move between the tabs.
+ * Project Workshop (A17): every project in one panel. In the panel they are tabs;
+ * Quick View, the plain-text version, asks for them stacked and all expanded.
  */
-export function ProjectPanel(_: { def: BuildingDef }) {
+export function ProjectPanel({ layout = 'tabs' }: { def: BuildingDef; layout?: 'tabs' | 'stacked' }) {
+  return layout === 'stacked' ? <ProjectStack /> : <ProjectTabs />;
+}
+
+/** Every project in full, one after another; their sections are h4 under each h3 name. */
+function ProjectStack() {
+  return (
+    <SectionLevel.Provider value={4}>
+      <ul className="pnl-stack">
+        {data.projects.map((p) => (
+          <li key={p.name} className="pnl-project">
+            <ProjectBody project={p} />
+          </li>
+        ))}
+      </ul>
+    </SectionLevel.Provider>
+  );
+}
+
+/** One tab per project, titled with the short name. Arrow keys, Home and End move between the tabs. */
+function ProjectTabs() {
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId();

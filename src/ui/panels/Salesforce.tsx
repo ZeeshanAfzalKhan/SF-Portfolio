@@ -1,13 +1,16 @@
+import { useContext } from 'react';
 import { Cable, Cloud } from 'lucide-react';
 import { data } from '../../data';
 import type { BuildingDef } from '../../village';
 import { Chips } from '../Chips';
-import { Section } from './parts';
+import { Section, SectionLevel } from './parts';
 
 const s = data.skills;
 
 /** Salesforce Spire: platform skills and integration work. */
 export function SalesforcePanel(_: { def: BuildingDef }) {
+  // Card titles sit one level under the Section title.
+  const CardTitle = useContext(SectionLevel) === 4 ? 'h5' : 'h4';
   return (
     <>
       <Section title="Salesforce platform" icon={Cloud}>
@@ -18,7 +21,7 @@ export function SalesforcePanel(_: { def: BuildingDef }) {
           <ul className="pnl-cards">
             {s.integrationAndArchitecture.map((c) => (
               <li key={c.title} className="pnl-card">
-                <h4 className="pnl-card__title">{c.title}</h4>
+                <CardTitle className="pnl-card__title">{c.title}</CardTitle>
                 <p className="pnl-text">{c.description}</p>
               </li>
             ))}

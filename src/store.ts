@@ -10,6 +10,8 @@ export interface State {
   started: boolean;
   startedAt: number;
   quickView: boolean;
+  /** Forces the plain-text fallback even where WebGL works (?nowebgl=1, for testing). */
+  noWebGL: boolean;
 }
 
 let state: State = {
@@ -19,6 +21,7 @@ let state: State = {
   started: false,
   startedAt: 0,
   quickView: false,
+  noWebGL: false,
 };
 
 const listeners = new Set<() => void>();

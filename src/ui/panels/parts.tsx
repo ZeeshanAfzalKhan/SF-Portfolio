@@ -1,14 +1,21 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
+
+/**
+ * The heading level of Section titles: h3 under the panel's h2, one deeper where
+ * Quick View nests a panel body under its own h3 (Skills, each project).
+ */
+export const SectionLevel = createContext<3 | 4>(3);
 
 /** A titled block inside a panel. Callers leave it out when it has no data. */
 export function Section({ title, icon: Icon, children }: { title: string; icon?: LucideIcon; children: ReactNode }) {
+  const H = useContext(SectionLevel) === 4 ? 'h4' : 'h3';
   return (
     <section className="pnl-section">
-      <h3 className="pnl-section__title">
+      <H className="pnl-section__title">
         {Icon && <Icon size={16} strokeWidth={2.75} aria-hidden="true" />}
         {title}
-      </h3>
+      </H>
       {children}
     </section>
   );

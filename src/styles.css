@@ -1009,8 +1009,8 @@ body {
     font-size: 21px;
   }
   .panel__btn {
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
   }
 }
 .panel__btn:hover {
@@ -1512,6 +1512,291 @@ body {
   .panel__btn,
   .pnl-link,
   .pnl-tab {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ───────────── Skip button and Quick View ───────────── */
+
+/* First stop for Tab: hidden above the screen until it has focus. */
+.skip-link {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  z-index: 80;
+  padding: 10px 16px 11px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fffaf0, var(--parchment) 55%, var(--parchment-deep));
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  font: 17px/1 'Lilita One', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transform: translateY(calc(-100% - 24px));
+}
+.skip-link:focus {
+  transform: none;
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 4px 0 var(--ink), 0 0 0 7px #fff;
+}
+
+/* The plain-text version: a parchment document over a dimmed village (overlay),
+   or on the sky (the no-WebGL page). It is its own scroller, since the page is not. */
+.qv {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(40px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  color: var(--ink);
+  font-family: 'Nunito', system-ui, sans-serif;
+  scroll-behavior: smooth;
+  scrollbar-color: var(--wood) transparent;
+}
+.qv--overlay {
+  background: rgba(30, 18, 9, 0.86);
+  backdrop-filter: blur(6px);
+  animation: qv-in 200ms ease-out;
+}
+.qv--page {
+  background: linear-gradient(180deg, #9fdcff, #c8ecff 40%, #e4f5d6);
+}
+.qv:focus {
+  outline: none;
+}
+@keyframes qv-in {
+  from {
+    opacity: 0;
+  }
+}
+.qv > * {
+  box-sizing: border-box;
+  max-width: 860px;
+  margin-inline: auto;
+}
+
+/* Header: a hanging sign with the name, like the splash. */
+.qv-hero {
+  padding: 4px 0 22px;
+  text-align: center;
+}
+.qv-hero__eyebrow {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 3px 12px 4px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 0 3px 0 var(--ink);
+  font: 15px/1.1 'Lilita One', system-ui, sans-serif;
+  letter-spacing: 0.04em;
+}
+.qv-hero__name {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 14px;
+  padding: 12px 24px 14px;
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  background: var(--plank);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.18), 0 6px 0 var(--ink);
+  color: #fff;
+  font: clamp(28px, 6.4vw, 44px) / 1.05 'Lilita One', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  text-shadow: 0 3px 0 var(--ink);
+  text-wrap: balance;
+  transform: rotate(-1deg);
+}
+.qv-hero__role {
+  margin: 0;
+  font: 800 18px/1.35 'Nunito', system-ui, sans-serif;
+  text-wrap: balance;
+}
+.qv--overlay .qv-hero__role {
+  color: #fdf3dc;
+}
+.qv-hero__note {
+  max-width: 60ch;
+  margin: 10px auto 0;
+  font: 700 15px/1.45 'Nunito', system-ui, sans-serif;
+  text-wrap: balance;
+}
+
+/* Sticky wooden bar: section links, and Close in the overlay. */
+.qv-bar {
+  position: sticky;
+  top: 8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 8px 10px;
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  background: var(--plank);
+  box-shadow: 0 5px 0 var(--ink), 0 12px 24px rgba(24, 14, 6, 0.25);
+}
+.qv-nav {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 3px 2px 6px;
+}
+.qv-nav::-webkit-scrollbar {
+  display: none;
+}
+.qv-nav__link {
+  flex: none;
+  padding: 7px 11px 8px;
+  border: 2.5px solid var(--ink);
+  border-radius: 11px;
+  background: linear-gradient(180deg, #fffaf0, var(--parchment-deep));
+  box-shadow: 0 3px 0 var(--ink);
+  color: var(--ink);
+  font: 15px/1 'Lilita One', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+.qv-nav__link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--ink);
+}
+.qv-bar__btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: inset 0 -3px 0 rgba(59, 36, 20, 0.3), 0 4px 0 var(--ink);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+.qv-bar__close {
+  background: linear-gradient(180deg, #ff9a7e, #f07a5c 55%, #d85a3c);
+}
+.qv-bar__btn:hover {
+  transform: translateY(-2px);
+}
+.qv-bar__btn:active,
+.qv-nav__link:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.qv :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px #fff;
+}
+
+/* The document: one parchment sheet, sections divided by a dashed rule. */
+.qv-doc {
+  display: block;
+  padding: 8px 32px 30px;
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 50% 0%, #fffaf0, var(--parchment) 45%, var(--parchment-deep));
+  box-shadow: 0 8px 0 var(--ink), 0 24px 48px rgba(24, 14, 6, 0.35);
+}
+.qv-section {
+  padding: 26px 0 4px;
+  scroll-margin-top: 84px;
+}
+.qv-section + .qv-section {
+  border-top: 3px dashed rgba(122, 74, 38, 0.35);
+}
+.qv-section__title {
+  display: inline-block;
+  margin: 0 0 16px;
+  padding-bottom: 2px;
+  font: 30px/1.05 'Lilita One', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 -10px 0 rgba(246, 196, 67, 0.55);
+}
+/* The header already shows the name and role, so About starts at the location. */
+.qv .pnl-hero__name,
+.qv .pnl-hero__role {
+  display: none;
+}
+/* Same column rhythm as a panel body. */
+.qv-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.qv-body > * {
+  flex: none;
+}
+.qv-sub + .qv-sub {
+  margin-top: 10px;
+}
+.qv-sub__title {
+  margin: 0 0 12px;
+  color: #014486;
+  font: 22px/1.1 'Lilita One', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+}
+/* Projects stacked: each one a card. */
+.pnl-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pnl-stack .pnl-project {
+  padding: 16px 18px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: #fffaf0;
+  box-shadow: 0 4px 0 var(--ink);
+}
+/* Wider than a panel: stats and badges get more columns. */
+@media (min-width: 700px) {
+  .qv .pnl-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .qv .pnl-badges {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .qv {
+    padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  }
+  .qv-doc {
+    padding: 4px 16px 22px;
+    border-radius: 20px;
+  }
+  .qv-section__title {
+    font-size: 26px;
+  }
+  .pnl-stack .pnl-project {
+    padding: 14px 14px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qv {
+    scroll-behavior: auto;
+  }
+  .qv--overlay,
+  .qv-nav__link,
+  .qv-bar__btn {
     animation: none;
     transition: none;
   }
