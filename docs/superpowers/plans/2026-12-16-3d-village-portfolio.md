@@ -10,7 +10,7 @@
 
 **Spec:** None written. The user skipped the design step and asked straight for a plan, so the **Design** section below stands in for the spec. Content source: `Portfolio/portfolio_data.json`.
 
-## Status — Tasks 1–7 done; Task 8 in progress (2026-12-24)
+## Status — Tasks 1–8 done; Task 9 in progress (2026-12-24)
 
 **Done and reviewed** on branch `feat/3d-village` in the `3dportfolio` git repo:
 
@@ -27,6 +27,7 @@
 | 5D. Remove the courtyard path around the Keep (your request) | `f7eb35e` | clean |
 | 6. Building intro, hover, click and labels | `0c0859b`, `0c544b3`, `1d87a98` | clean after 1 fix round, plus a controller fix so the intro plays at real speed on slow devices |
 | 7. Camera rig | `103caee`, `36e931a` | clean after 1 fix round (re-select flies again; reframe on resize) |
+| 8. Villagers | `9d55b34` | approved |
 | 6A. One Project Workshop for all projects; Trophy Monument moved into view (your request) | `0277202`, `72b5731` | approved |
 
 **You approved the look on 2026-12-19:** square island, chunkier painted buildings, everything on open grass with no visible paths.
@@ -456,7 +457,7 @@ test('easings hit the endpoints', () => {
 - [ ] **Step 3: Verify.** Take screenshots at 1440×900 and 390×844 with `?autostart=1&select=forge` (param added in Task 4, A3). Expected: desktop shows the forge left of centre with the panel on the right; mobile shows the forge above the sheet.
 - [ ] **Step 4: Commit:** "feat: camera rig".
 
-### Task 8: Villagers
+### Task 8: Villagers — DONE (`9d55b34`)
 
 **Files:**
 - Create: `src/scene/Villagers.tsx`
@@ -561,6 +562,8 @@ test('falls back to Quick View without WebGL', () => {
 
 ### Task 12: Performance, polish and README
 
+> **Carried from Task 8:** villagers sidestep across the door when they leave (start the track at their current position); export `useIntroTime` and share it with Villagers; skip the instanceMatrix upload when idle; export the Guild and Workshop plinth-front constants for the door test.
+>
 > **Carried notes:** `vite build` stalls when it writes `dist/` inside the OneDrive folder, but builds fine to a folder outside it. Note this in the README, or build outside OneDrive or exclude `dist` from sync. Performance: RoundedBox bevel cost, castShadow on small props (584 draw calls), and per-frame allocations in `anim.ts`.
 
 **Files:**
