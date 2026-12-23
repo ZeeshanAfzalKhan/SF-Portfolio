@@ -555,6 +555,11 @@ body {
   opacity: 0;
   visibility: hidden;
 }
+/* Become visible at once when shown (the delay only applies to fading out), so the
+   live region is already visible when its text arrives and screen readers announce it. */
+.hud-hint:not(.is-hidden) {
+  transition: opacity 400ms ease-out, visibility 0s;
+}
 /* With no text, hide at once, even if a stalled frame left the fade unfinished. */
 .hud-hint.is-empty {
   transition: none;
@@ -590,7 +595,7 @@ body {
  * Below the width where the dock (~582 px) fits centred between two action-wide
  * (~282 px) columns, stack: actions above the centred dock.
  */
-@media (max-width: 1220px) {
+@media (max-width: 1260px) {
   .hud-bottom {
     display: flex;
     flex-direction: column-reverse;
