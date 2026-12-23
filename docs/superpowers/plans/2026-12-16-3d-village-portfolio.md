@@ -10,7 +10,7 @@
 
 **Spec:** None written. The user skipped the design step and asked straight for a plan, so the **Design** section below stands in for the spec. Content source: `Portfolio/portfolio_data.json`.
 
-## Status — Tasks 1–10 done; Task 11 in progress (2026-12-24)
+## Status — Tasks 1–11 done; Task 12 in progress (2026-12-24)
 
 **Done and reviewed** on branch `feat/3d-village` in the `3dportfolio` git repo:
 
@@ -30,6 +30,7 @@
 | 8. Villagers | `9d55b34` | approved |
 | 9. Splash and HUD | `fab638f`, `58dd3ff`, `6bdd693` | clean after 1 fix round (bottom row at mid widths; focus and hint polish) |
 | 10. Building panels | `7489d89`, `614fb46` | clean after 1 fix round (Quick View reachable from the phone sheet) |
+| 11. Quick View, fallback, keyboard access | `6305525`, `436fb64` | clean after 1 fix round (falls back to Quick View if the 3D chunks fail) |
 | 6A. One Project Workshop for all projects; Trophy Monument moved into view (your request) | `0277202`, `72b5731` | approved |
 
 **You approved the look on 2026-12-19:** square island, chunkier painted buildings, everything on open grass with no visible paths.
@@ -535,7 +536,7 @@ test('trailhead hides empty certifications', () => {
 - [ ] **Step 4:** Run `npm test`. Expected: PASS. Then take a screenshot with `?autostart=1&select=project-0`.
 - [ ] **Step 5: Commit:** "feat: building panels".
 
-### Task 11: Quick View, WebGL fallback and accessibility
+### Task 11: Quick View, WebGL fallback and accessibility — DONE (`6305525`, `436fb64`)
 
 > **Carried from Tasks 9–10:** `quickView: true` is set by the splash, the HUD and the phone panel header; nothing renders it yet. Quick View must sit above the panel (z > 55) and the splash (60), and handle its own Esc: Panel ignores Esc while `quickView` is true. Phone panel buttons are 38 px; raise them to 44 if the header allows.
 
@@ -566,6 +567,8 @@ test('falls back to Quick View without WebGL', () => {
 
 ### Task 12: Performance, polish and README
 
+> **Carried from Tasks 10–11:** canvas labels hide behind the top-right resource bars on desktop; in the error-boundary fallback, hide the skip link and QuickViewLayer (duplicate ids); handle `webglcontextlost` mid-session by switching to Quick View; prefetch the Splash chunk so there's no empty-sky frame on load.
+>
 > **Carried from Task 8:** villagers sidestep across the door when they leave (start the track at their current position); export `useIntroTime` and share it with Villagers; skip the instanceMatrix upload when idle; export the Guild and Workshop plinth-front constants for the door test.
 >
 > **Carried notes:** `vite build` stalls when it writes `dist/` inside the OneDrive folder, but builds fine to a folder outside it. Note this in the README, or build outside OneDrive or exclude `dist` from sync. Performance: RoundedBox bevel cost, castShadow on small props (584 draw calls), and per-frame allocations in `anim.ts`.
