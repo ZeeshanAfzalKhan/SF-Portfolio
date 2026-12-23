@@ -10,7 +10,7 @@
 
 **Spec:** None written. The user skipped the design step and asked straight for a plan, so the **Design** section below stands in for the spec. Content source: `Portfolio/portfolio_data.json`.
 
-## Status — Tasks 1–6A done; Task 7 in progress (2026-12-23)
+## Status — Tasks 1–7 done; Task 8 in progress (2026-12-24)
 
 **Done and reviewed** on branch `feat/3d-village` in the `3dportfolio` git repo:
 
@@ -26,6 +26,7 @@
 | 5C. Remove the dirt paths (your request) | `5ebd822` | clean |
 | 5D. Remove the courtyard path around the Keep (your request) | `f7eb35e` | clean |
 | 6. Building intro, hover, click and labels | `0c0859b`, `0c544b3`, `1d87a98` | clean after 1 fix round, plus a controller fix so the intro plays at real speed on slow devices |
+| 7. Camera rig | `103caee`, `36e931a` | clean after 1 fix round (re-select flies again; reframe on resize) |
 | 6A. One Project Workshop for all projects; Trophy Monument moved into view (your request) | `0277202`, `72b5731` | approved |
 
 **You approved the look on 2026-12-19:** square island, chunkier painted buildings, everything on open grass with no visible paths.
@@ -437,7 +438,7 @@ test('easings hit the endpoints', () => {
 - [ ] **Step 5:** Run `npm test` and take a screenshot with `?autostart=1` (added in Task 4, A3). Expected: PASS, with labels and buildings in place.
 - [ ] **Step 6: Commit:** "feat: building intro, hover and click animation".
 
-### Task 7: Camera rig and controls
+### Task 7: Camera rig and controls — DONE (`103caee`, `36e931a`)
 
 > **Carried notes (from Tasks 5–6A):** `clampTarget` is still circular (radius 16); make it fit the square island. Home framing crops the dock and boat. In portrait, side labels (Trophy Monument, Salesforce Spire) clip at the screen edges, and the Keep's label floats high (height 10). Fix these with framing or label heights.
 
@@ -472,6 +473,8 @@ test('easings hit the endpoints', () => {
 ### Task 9: Splash and HUD
 
 > **Carried note (A16):** the Enter button sets `started: true` only. Don't compute `startedAt`.
+>
+> **Carried from Task 7:** select buildings only through `select(id)` in store.ts (R18: it bumps `selectSeq` so re-selecting flies again). On phones the labels overlap heavily: shrink them and/or hide the tag pills on narrow screens (Task 9 or 10). The camera parks at HOME_TARGET + HOME_DIR·70 before start, so the splash sits over a far view of the island.
 
 **Files:**
 - Create: `src/ui/Splash.tsx`, `src/ui/Hud.tsx` (player card, resources, dock, Quick View/Resume buttons, hint toast), `src/ui/useCountUp.ts`
