@@ -98,6 +98,17 @@ describe('labels crowding each other', () => {
     stops.forEach((s) => s());
   });
 
+  test('a label already hidden under the HUD does not push out a nearby label', () => {
+    vi.useFakeTimers();
+    el('hud-res', rect(90, 90, 58, 40)); // covers the near label only (ends at x 148; the far one starts at 150)
+    const near = el('building-label', rect(100, 100, 60, 28));
+    const far = el('building-label', rect(150, 100, 120, 28));
+    const stops = [watchHudOverlap(near, { id: 'lookout', depth: () => 30 }), watchHudOverlap(far, { id: 'spire', depth: () => 40 })];
+    vi.advanceTimersByTime(300);
+    expect(near.classList.contains('is-faded')).toBe(true);
+    expect(far.classList.contains('is-faded')).toBe(false);
+    stops.forEach((s) => s());
+  });
   test('the open panel drawer counts as HUD, and nothing is measured while Quick View covers the village', () => {
     vi.useFakeTimers();
     el('panel', rect(1036, 16, 390, 870));

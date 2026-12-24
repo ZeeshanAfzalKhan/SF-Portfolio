@@ -54,14 +54,16 @@ function check() {
   const hud = Array.from(document.querySelectorAll(HUD_BLOCKS), (e) => e.getBoundingClientRect());
   const boxes = new Map<HTMLElement, DOMRect>();
   for (const label of labels.keys()) boxes.set(label, label.getBoundingClientRect());
+  const underHud = new Set<HTMLElement>();
+  for (const [label, r] of boxes) if (hud.some((h) => overlaps(r, h))) underHud.add(label);
+  // A label already hidden under the HUD can't crowd anyone, so it sits out the declutter.
   const crowd: LabelBox[] = [];
-  for (const [label, info] of labels) if (info) crowd.push({ id: info.id, box: boxes.get(label)!, depth: info.depth() });
+  for (const [label, info] of labels)
+    if (info && !underHud.has(label)) crowd.push({ id: info.id, box: boxes.get(label)!, depth: info.depth() });
   const keep = new Set([s.hovered, s.selected].filter((id): id is string => id !== null));
   const crowded = declutter(crowd, keep);
-  for (const [label, info] of labels) {
-    const r = boxes.get(label)!;
-    label.classList.toggle(CLASS, (info !== undefined && crowded.has(info.id)) || hud.some((h) => overlaps(r, h)));
-  }
+  for (const [label, info] of labels)
+    label.classList.toggle(CLASS, underHud.has(label) || (info !== undefined && crowded.has(info.id)));
 }
 
 /**
