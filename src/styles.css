@@ -59,8 +59,9 @@ body {
   outline-offset: 3px;
 }
 
-/* Under a HUD control (hudOverlap.ts): fade out rather than peek from behind it. Focus brings it back. */
-.building-label.is-under-hud:not(:focus-visible) {
+/* Under a HUD control or the drawer, or crowding a nearer building's label (hudOverlap.ts):
+   fade out rather than peek from behind it. Focus brings it back. */
+.building-label.is-faded:not(:focus-visible) {
   opacity: 0;
   pointer-events: none;
 }
@@ -1631,6 +1632,10 @@ body {
   margin: 10px auto 0;
   font: 700 15px/1.45 'Nunito', system-ui, sans-serif;
   text-wrap: balance;
+}
+/* After a lost WebGL context: the way back to the village. */
+.qv-hero__reload {
+  margin-top: 14px;
 }
 
 /* Sticky wooden bar: section links, and Close in the overlay. */

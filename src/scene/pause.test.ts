@@ -27,3 +27,29 @@ describe('pausing the render loop', () => {
     expect(s.invalidate).not.toHaveBeenCalled();
   });
 });
+
+describe('R3F store shape', () => {
+  // setLoopPaused writes R3F internals: if an upgrade renames them, this fails instead of the pause silently doing nothing.
+  test('a real R3F root has the internal.active flag, a clock with oldTime and invalidate', async () => {
+    const { createRoot, _roots } = await import('@react-three/fiber');
+    const gl = {
+      render: () => {},
+      setPixelRatio: () => {},
+      setSize: () => {},
+      getPixelRatio: () => 1,
+      domElement: document.createElement('canvas'),
+      shadowMap: {},
+      xr: { enabled: false, isPresenting: false, addEventListener: () => {}, removeEventListener: () => {}, setAnimationLoop: () => {} },
+      info: { autoReset: true },
+    };
+    const root = createRoot(gl.domElement);
+    root.configure({ gl: gl as never, frameloop: 'never', size: { width: 10, height: 10, top: 0, left: 0 } });
+    const state = _roots.get(gl.domElement)?.store;
+    expect(state).toBeDefined();
+    const s = state!.getState() as { internal: { active: unknown }; clock: { oldTime: unknown }; invalidate: unknown };
+    expect(typeof s.internal.active).toBe('boolean');
+    expect(typeof s.clock.oldTime).toBe('number');
+    expect(typeof s.invalidate).toBe('function');
+    root.unmount();
+  });
+});

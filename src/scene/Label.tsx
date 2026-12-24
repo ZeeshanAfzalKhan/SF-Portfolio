@@ -1,5 +1,6 @@
-import { useEffect, useRef, type SyntheticEvent } from 'react';
+import { useEffect, useMemo, useRef, type SyntheticEvent } from 'react';
 import { Html } from '@react-three/drei';
+import { useThree } from '@react-three/fiber';
 import { select, store, useStore } from '../store';
 import type { BuildingDef, BuildingKind } from '../village';
 import { watchHudOverlap } from './hudOverlap';
@@ -22,13 +23,17 @@ function unhover(id: string) {
  */
 const keep = (e: SyntheticEvent) => e.stopPropagation();
 
-/** The label itself: a real button (name plus tag pill) that selects its building. It fades while a HUD control covers it. */
-export function LabelButton({ def }: { def: BuildingDef }) {
+/**
+ * The label itself: a real button (name plus tag pill) that selects its building.
+ * It fades while a HUD control covers it, or (given `depth`, the camera's distance
+ * to the building) while it overlaps the label of a nearer building.
+ */
+export function LabelButton({ def, depth }: { def: BuildingDef; depth?: () => number }) {
   const active = useStore((s) => s.selected === def.id || s.hovered === def.id);
   const hover = () => store.set({ hovered: def.id });
   const ref = useRef<HTMLButtonElement>(null);
-  // Fade out while under the HUD's resource bars, card or dock (styles.css .is-under-hud).
-  useEffect(() => watchHudOverlap(ref.current!), []);
+  // Fade out while under the HUD or the drawer, or crowding a nearer label (styles.css .is-faded).
+  useEffect(() => watchHudOverlap(ref.current!, depth && { id: def.id, depth }), [def.id, depth]);
   return (
     <button
       ref={ref}
@@ -57,9 +62,15 @@ export function LabelButton({ def }: { def: BuildingDef }) {
 
 /** A floating label over a building, in the building's local space (the parent places it). */
 export function Label({ def }: { def: BuildingDef }) {
+  const camera = useThree((s) => s.camera);
+  // The camera's distance to the building (no three import here, so the label stays light in tests).
+  const depth = useMemo(() => () => {
+    const { x, y, z } = camera.position;
+    return Math.hypot(x - def.x, y - def.height, z - def.z);
+  }, [camera, def]);
   return (
     <Html center position={[0, def.height + (LIFT[def.kind] ?? 0), 0]} zIndexRange={[20, 0]}>
-      <LabelButton def={def} />
+      <LabelButton def={def} depth={depth} />
     </Html>
   );
 }

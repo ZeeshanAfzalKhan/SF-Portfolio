@@ -1,4 +1,6 @@
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
+import { reloadPage } from './reload';
+import { ContextLostError } from './scene/contextLost';
 import { store } from './store';
 import { QuickView, QuickViewLayer } from './ui/QuickView';
 import { Splash } from './ui/Splash';
@@ -21,13 +23,15 @@ const openQuickView = () => store.set({ quickView: true });
  * It replaces everything, the skip button and the Quick View overlay included,
  * so the page is never shown twice.
  */
-class VillageBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
+class VillageBoundary extends Component<{ children: ReactNode }, { failed: boolean; lost: boolean }> {
+  state = { failed: false, lost: false };
+  static getDerivedStateFromError(error: unknown) {
+    return { failed: true, lost: error instanceof ContextLostError };
   }
   render() {
-    return this.state.failed ? <QuickView /> : this.props.children;
+    if (!this.state.failed) return this.props.children;
+    // A lost context (common when a phone backgrounds the tab) usually comes back on reload.
+    return <QuickView onReload={this.state.lost ? reloadPage : undefined} />;
   }
 }
 

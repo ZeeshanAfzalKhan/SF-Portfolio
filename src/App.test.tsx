@@ -21,6 +21,10 @@ vi.mock('./scene/Scene', async () => {
   };
 });
 
+// Reloading the page is the way back from a lost WebGL context; jsdom can't reload.
+const reload = vi.hoisted(() => ({ page: vi.fn() }));
+vi.mock('./reload', () => ({ reloadPage: () => reload.page() }));
+
 /** No two elements share an id (the fallback page must not sit beside a second copy of Quick View). */
 const duplicateIds = () => {
   const ids = Array.from(document.querySelectorAll('[id]'), (e) => e.id);
@@ -117,6 +121,8 @@ describe('with WebGL', () => {
     expect(screen.queryByRole('button', { name: 'Open Quick View' })).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(duplicateIds()).toEqual([]);
+    // A chunk or start-up failure is not a lost context: no reload offer.
+    expect(screen.queryByRole('button', { name: 'Reload the village' })).toBeNull();
   });
 
   test('losing the WebGL context mid-visit switches to the Quick View page', async () => {
@@ -130,5 +136,18 @@ describe('with WebGL', () => {
     expect(await screen.findByRole('heading', { name: 'Projects' })).toBeTruthy();
     expect(screen.queryByTestId('scene')).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  test('after a lost context the page offers to reload the village (phones drop it in background tabs)', async () => {
+    stubWebGL();
+    reload.page.mockClear();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<App />);
+    const canvas = await screen.findByTestId('scene');
+    act(() => {
+      canvas.dispatchEvent(new Event('webglcontextlost'));
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Reload the village' }));
+    expect(reload.page).toHaveBeenCalledTimes(1);
   });
 });

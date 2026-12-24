@@ -76,7 +76,12 @@ They combine, for example `?autostart=1&select=workshop`.
   Panels close with Esc.
 - **Reduced motion** (`prefers-reduced-motion`): no drop-in intro, no squash or
   sparkles, instant camera moves, and villagers stand still.
-- Labels fade when a HUD control covers them, and come back when they get keyboard focus.
+- Labels fade when a HUD control or the panel covers them, or when they would overlap
+  the label of a nearer building. The hovered or selected building's label never fades
+  for crowding, and a faded label comes back when it gets keyboard focus. That label can
+  still sit under the HUD, so the dock is the reliable keyboard route to every building.
+- If the WebGL context is lost during a visit (phones often drop it in background tabs),
+  the Quick View page offers a "Reload the village" button.
 - Rendering pauses while the tab is hidden or Quick View covers the village.
   Bloom and vignette are off on touch devices, and they switch off if the frame
   rate drops.

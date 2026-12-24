@@ -92,6 +92,8 @@ varying float vTriY;
 
 // The surface is projected from three sides in the mesh's own space (after any
 // instance transform), so it needs no UVs and keeps its scale on every shape.
+// Parts merged by StaticBatch (batch.ts) have their transforms baked in, so they
+// project in the batch root's space (the building's), not each part's own.
 const VERT_MAIN = /* glsl */ `
 vec4 triP = vec4(transformed, 1.0);
 vec3 triN = objectNormal;

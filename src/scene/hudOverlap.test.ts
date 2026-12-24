@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { overlaps, watchHudOverlap } from './hudOverlap';
+import { store } from '../store';
+import { declutter, overlaps, watchHudOverlap } from './hudOverlap';
 
 const rect = (left: number, top: number, width: number, height: number) =>
   ({ left, top, right: left + width, bottom: top + height, width, height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
@@ -14,6 +15,7 @@ function el(className: string, r: DOMRect) {
 
 afterEach(() => {
   vi.useRealTimers();
+  store.set({ selected: null, hovered: null, quickView: false });
   document.body.innerHTML = '';
 });
 
@@ -33,14 +35,14 @@ describe('labels under the HUD', () => {
     label.getBoundingClientRect = vi.fn(() => labelRect);
     const stop = watchHudOverlap(label);
     vi.advanceTimersByTime(300);
-    expect(label.classList.contains('is-under-hud')).toBe(true);
+    expect(label.classList.contains('is-faded')).toBe(true);
     labelRect = rect(600, 300, 120, 28);
     vi.advanceTimersByTime(300);
-    expect(label.classList.contains('is-under-hud')).toBe(false);
+    expect(label.classList.contains('is-faded')).toBe(false);
     stop();
     labelRect = rect(1200, 30, 120, 28);
     vi.advanceTimersByTime(300);
-    expect(label.classList.contains('is-under-hud')).toBe(false);
+    expect(label.classList.contains('is-faded')).toBe(false);
   });
 
   test('every HUD block counts: card, resources, dock, actions', () => {
@@ -54,9 +56,59 @@ describe('labels under the HUD', () => {
       const label = el('building-label', rect(r.left + 10, r.top + 10, 50, 20));
       const stop = watchHudOverlap(label);
       vi.advanceTimersByTime(300);
-      expect(label.classList.contains('is-under-hud')).toBe(true);
+      expect(label.classList.contains('is-faded')).toBe(true);
       stop();
       hud.remove();
     }
+  });
+});
+
+describe('labels crowding each other', () => {
+  const at = (id: string, left: number, depth: number) => ({ id, box: rect(left, 100, 120, 28), depth });
+
+  test('of two overlapping labels, the one for the farther building fades', () => {
+    expect(declutter([at('spire', 100, 40), at('lookout', 150, 30)], new Set())).toEqual(new Set(['spire']));
+  });
+
+  test('labels that do not overlap all stay', () => {
+    expect(declutter([at('a', 0, 40), at('b', 200, 30), at('c', 400, 50)], new Set())).toEqual(new Set());
+  });
+
+  test('the hovered or selected building keeps its label, even when it is the farther one', () => {
+    expect(declutter([at('spire', 100, 40), at('lookout', 150, 30)], new Set(['spire']))).toEqual(new Set(['lookout']));
+  });
+
+  test('a faded label does not push out a third one it overlaps', () => {
+    // b fades under a; c only overlaps b, so it stays.
+    expect(declutter([at('a', 0, 10), at('b', 100, 20), at('c', 200, 30)], new Set())).toEqual(new Set(['b']));
+  });
+
+  test('the watcher fades the farther of two crowded labels, and spares the selected one', () => {
+    vi.useFakeTimers();
+    const near = el('building-label', rect(100, 100, 120, 28));
+    const far = el('building-label', rect(150, 100, 120, 28));
+    const stops = [watchHudOverlap(near, { id: 'lookout', depth: () => 30 }), watchHudOverlap(far, { id: 'spire', depth: () => 40 })];
+    vi.advanceTimersByTime(300);
+    expect(far.classList.contains('is-faded')).toBe(true);
+    expect(near.classList.contains('is-faded')).toBe(false);
+    store.set({ selected: 'spire' });
+    vi.advanceTimersByTime(300);
+    expect(far.classList.contains('is-faded')).toBe(false);
+    expect(near.classList.contains('is-faded')).toBe(true);
+    stops.forEach((s) => s());
+  });
+
+  test('the open panel drawer counts as HUD, and nothing is measured while Quick View covers the village', () => {
+    vi.useFakeTimers();
+    el('panel', rect(1036, 16, 390, 870));
+    const label = el('building-label', rect(1000, 600, 90, 28));
+    const stop = watchHudOverlap(label);
+    store.set({ quickView: true });
+    vi.advanceTimersByTime(300);
+    expect(label.getBoundingClientRect).not.toHaveBeenCalled();
+    store.set({ quickView: false });
+    vi.advanceTimersByTime(300);
+    expect(label.classList.contains('is-faded')).toBe(true);
+    stop();
   });
 });

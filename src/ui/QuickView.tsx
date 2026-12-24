@@ -103,9 +103,10 @@ function useModalKeys(root: React.RefObject<HTMLElement>, onClose?: () => void) 
 /**
  * The plain-text version of everything in the village, built from the panel
  * bodies. With `onClose` it is a full-screen modal over the village or splash;
- * without it (no WebGL) it is the whole page.
+ * without it (no WebGL, or the village failed) it is the whole page. With
+ * `onReload` (the village lost its WebGL context) the page offers to reload it.
  */
-export function QuickView({ onClose }: { onClose?: () => void }) {
+export function QuickView({ onClose, onReload }: { onClose?: () => void; onReload?: () => void }) {
   const root = useRef<HTMLDivElement>(null);
   const overlay = onClose !== undefined;
   useModalKeys(root, onClose);
@@ -144,7 +145,15 @@ export function QuickView({ onClose }: { onClose?: () => void }) {
           {p.name}
         </h1>
         <p className="qv-hero__role">{p.roleFraming}</p>
-        {!overlay && <p className="qv-hero__note">This browser can’t show the 3D village, so here is everything as a page.</p>}
+        {!overlay && !onReload && <p className="qv-hero__note">This browser can’t show the 3D village, so here is everything as a page.</p>}
+        {!overlay && onReload && (
+          <>
+            <p className="qv-hero__note">The 3D village stopped, so here is everything as a page.</p>
+            <button type="button" className="btn btn--go qv-hero__reload" onClick={onReload}>
+              Reload the village
+            </button>
+          </>
+        )}
       </header>
       <div className="qv-bar">
         <nav className="qv-nav" aria-label="Sections">
