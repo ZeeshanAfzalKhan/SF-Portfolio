@@ -32,9 +32,12 @@ or stop OneDrive from syncing `dist/`. The default output stays `dist/`.
 
 ## Content
 
-All content comes from `../portfolio_data.json`, the same file the live site uses,
-one folder above this project. It is imported directly, never copied, so editing
-that file updates the village and Quick View. The phone number and the unfinished
+All content comes from `portfolio_data.json`, imported as `@content` (see
+`content.config.ts`). Locally that is `../portfolio_data.json`, the same file the live
+site uses, one folder above this project, so editing it updates the village and Quick
+View. Where there is no parent folder (GitHub, Netlify) the committed copy
+`./portfolio_data.json` is used. After editing the parent file, copy it over the local
+one before committing: `src/content.test.ts` fails while the two differ. The phone number and the unfinished
 case-study areas in that file are never shown.
 
 | Building | What it opens |
@@ -88,9 +91,12 @@ They combine, for example `?autostart=1&select=workshop`.
 
 ## Deploying
 
-The build reads `../portfolio_data.json`, so it only works where that parent folder
-exists. Deploy from a repository that holds both this folder and the JSON. The other
-way is a prebuild step that copies the JSON in and points `src/data.ts` at the copy.
+The code lives on the `3dportfolio` branch of the GitHub repository `SF-Portfolio`,
+with this project at the branch root. It builds there from the committed
+`portfolio_data.json` (see Content). To host it on Netlify, add a new site from that
+repository with branch `3dportfolio`, an empty base directory, and build settings from
+`netlify.toml` (`npm run build`, publish `dist`). Then set the contact form's variables
+(below).
 
 The build is static: `index.html` plus `assets/`. The main chunk holds React, the
 content and Quick View, about 60 kB gzipped. three.js and the scene load as a separate
@@ -98,16 +104,11 @@ lazy chunk, about 300 kB gzipped.
 
 ## Before deploying
 
-One decision is still open, plus the contact form's setup:
-
-1. **Git and hosting home.** `3dportfolio/` sits outside the existing `portfolio/`
-   repository and reads `../portfolio_data.json`. Should it become its own repository,
-   or a folder inside `portfolio/`? A folder inside `portfolio/` would read
-   `client/src/data/portfolio_data.json` instead.
+1. **Git and hosting home.** DECIDED: the `3dportfolio` branch of `SF-Portfolio`, with the
+   project at the branch root (see Deploying).
 2. **Contact form (Netlify + Resend).** The Messenger Post's form posts to `/api/contact`,
    which `public/_redirects` sends to the Netlify Function `netlify/functions/contact.ts`
-   (the same function as the live site). On Netlify, set the site's base directory to this
-   folder (`netlify.toml` sets the build command and `dist`), then add these environment
+   (the same function as the live site). On the Netlify site (see Deploying), add these environment
    variables under Project configuration → Environment variables:
    - `RESEND_API_KEY` (required): an API key from resend.com;
    - `CONTACT_TO` (required): where messages are delivered;

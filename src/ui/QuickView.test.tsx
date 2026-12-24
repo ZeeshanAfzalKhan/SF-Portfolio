@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import raw from '../../../portfolio_data.json';
+import raw from '@content';
 import { data } from '../data';
 import { select, store } from '../store';
 import { Panel } from './Panel';

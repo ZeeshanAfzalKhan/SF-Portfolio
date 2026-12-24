@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import raw from '../../../../portfolio_data.json';
+import raw from '@content';
 import css from '../../styles.css?raw';
 import { data, shortProjectName } from '../../data';
 import { select, store } from '../../store';

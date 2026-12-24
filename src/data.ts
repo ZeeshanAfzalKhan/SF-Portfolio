@@ -1,6 +1,6 @@
-// All content comes from the root portfolio_data.json. Nothing here invents facts;
+// All content comes from portfolio_data.json (`@content`, see content.config.ts). Nothing here invents facts;
 // this file only types and shapes that data for the village.
-import raw from '../../portfolio_data.json';
+import raw from '@content';
 
 export interface Feature { title: string; description: string }
 export interface Project {
