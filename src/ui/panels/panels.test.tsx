@@ -93,14 +93,45 @@ describe('building panels', () => {
   test('contact copies the email and says so', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
-    render(<ContactPanel def={buildingById('post')!} />);
-    const status = screen.getByRole('status');
+    const { container } = render(<ContactPanel def={buildingById('post')!} />);
+    const status = within(container.querySelector<HTMLElement>('.pnl-mail')!).getByRole('status');
     expect(status.textContent).toBe('');
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /copy/i }));
     });
     expect(writeText).toHaveBeenCalledWith(data.personal.email);
     expect(status.textContent).toBe('Copied');
+  });
+
+  test('contact form posts the message to /api/contact and says it was sent', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response('{"ok":true}', { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
+    render(<ContactPanel def={buildingById('post')!} />);
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Ada' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ada@example.com' } });
+    fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'Hello there, nice village!' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
+    });
+    const [url, init] = fetch.mock.calls[0];
+    expect(url).toBe('/api/contact');
+    expect(JSON.parse(init.body)).toEqual({ name: 'Ada', email: 'ada@example.com', message: 'Hello there, nice village!', company: '' });
+    expect(screen.getByText('Thanks, your message was sent.')).toBeTruthy();
+    expect((screen.getByLabelText('Message') as HTMLTextAreaElement).value).toBe('');
+  });
+
+  test('contact form shows the server error and offers email instead', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{"error":"Could not send your message right now."}', { status: 502 })));
+    render(<ContactPanel def={buildingById('post')!} />);
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Ada' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ada@example.com' } });
+    fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'Hello there, nice village!' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
+    });
+    expect(screen.getByText(/Could not send your message right now\./)).toBeTruthy();
+    const fallback = screen.getByRole('link', { name: 'Send by email instead' });
+    expect(fallback.getAttribute('href')!.startsWith(`mailto:${data.personal.email}?subject=`)).toBe(true);
   });
 
   test('trailhead hides empty certifications and shows the points', () => {

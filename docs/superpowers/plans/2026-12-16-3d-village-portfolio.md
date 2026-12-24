@@ -588,4 +588,4 @@ test('falls back to Quick View without WebGL', () => {
 ## Open decisions (yours, before deploying — not needed to build)
 
 1. **Git and hosting home.** `3dportfolio/` sits outside the existing `portfolio/` repo, and it reads `../portfolio_data.json`. Does it become its own repo, or a folder inside `portfolio/` (and so read `client/src/data/portfolio_data.json`)?
-2. **Contact.** The plan uses mailto plus copy-email. The live site's Netlify + Resend contact form could be reused if you host this on Netlify.
+2. **Contact.** DECIDED (2026-12-24): the user asked for the live site's Netlify + Resend form. Ported: `netlify/functions/contact.ts` (verbatim), `netlify.toml`, `public/_redirects`, `.env.example`, `src/ui/panels/ContactForm.tsx` in the Messenger Post panel (and so in Quick View), with tests. Mailto plus copy-email stay as the fallback. Remaining: set `RESEND_API_KEY` and `CONTACT_TO` on Netlify.

@@ -1358,6 +1358,75 @@ body {
   font: 800 14px/1.3 'Nunito', system-ui, sans-serif;
 }
 
+/* Messenger Post contact form. */
+.pnl-form {
+  display: grid;
+  gap: 12px;
+}
+.pnl-form__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.pnl-field {
+  display: grid;
+  gap: 5px;
+}
+.pnl-field__label {
+  font: 800 14px/1.2 'Nunito', system-ui, sans-serif;
+}
+.pnl-field__input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: #fffaf0;
+  box-shadow: inset 0 3px 0 rgba(59, 36, 20, 0.12);
+  color: var(--ink);
+  font: 600 16px/1.4 'Nunito', system-ui, sans-serif; /* 16px: no zoom-on-focus on iOS */
+}
+.pnl-field__input--area {
+  min-height: 120px;
+  resize: vertical;
+}
+.pnl-field__input:focus-visible {
+  outline: 3px solid var(--sf);
+  outline-offset: 2px;
+}
+.pnl-form__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.pnl-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.pnl-form__send[disabled] {
+  cursor: progress;
+  opacity: 0.7;
+  transform: none;
+}
+.pnl-form__status {
+  margin: 0;
+  font: 800 14px/1.4 'Nunito', system-ui, sans-serif;
+}
+.pnl-form__status .is-ok {
+  color: var(--go-dark);
+}
+.pnl-form__status .is-error {
+  color: #a3261b;
+}
+.pnl-form__status a {
+  color: #014486;
+  text-decoration-thickness: 2px;
+}
+
 /* Trailhead stats: dark trays like the HUD resource bars. */
 .pnl-stats {
   display: grid;

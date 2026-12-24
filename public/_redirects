@@ -1,0 +1,2 @@
+# API calls go to Netlify Functions (see netlify/functions/contact.ts).
+/api/*    /.netlify/functions/:splat    200

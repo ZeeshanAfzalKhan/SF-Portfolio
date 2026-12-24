@@ -43,7 +43,7 @@ case-study areas in that file are never shown.
 | Guild Hall | Experience: every role |
 | Project Workshop | Projects: all of them in one building, one pennant each |
 | Trophy Monument | Achievements |
-| Messenger Post | Contact: email (mailto and copy), profiles and location |
+| Messenger Post | Contact: a message form (emailed through Resend), email (mailto and copy), profiles and location |
 | Salesforce Spire | Salesforce skills |
 | Trailhead Lookout | Trailhead: rank, points, badges, trails, superbadges and any certifications |
 | Web Forge | Web skills: MERN stack, languages, databases, tools |
@@ -98,11 +98,23 @@ lazy chunk, about 300 kB gzipped.
 
 ## Before deploying
 
-Two decisions are still open:
+One decision is still open, plus the contact form's setup:
 
 1. **Git and hosting home.** `3dportfolio/` sits outside the existing `portfolio/`
    repository and reads `../portfolio_data.json`. Should it become its own repository,
    or a folder inside `portfolio/`? A folder inside `portfolio/` would read
    `client/src/data/portfolio_data.json` instead.
-2. **Contact.** The Messenger Post uses mailto plus copy-email. If this is hosted on
-   Netlify, the live site's Netlify + Resend contact form could be reused instead.
+2. **Contact form (Netlify + Resend).** The Messenger Post's form posts to `/api/contact`,
+   which `public/_redirects` sends to the Netlify Function `netlify/functions/contact.ts`
+   (the same function as the live site). On Netlify, set the site's base directory to this
+   folder (`netlify.toml` sets the build command and `dist`), then add these environment
+   variables under Project configuration → Environment variables:
+   - `RESEND_API_KEY` (required): an API key from resend.com;
+   - `CONTACT_TO` (required): where messages are delivered;
+   - `RESEND_FROM` (optional): the sender, default `Portfolio Contact <onboarding@resend.dev>`.
+
+   Never prefix them with `VITE_`, or the key would be bundled into the browser. Until
+   they're set the form answers "The contact service is not configured yet." and offers
+   "Send by email instead". To try it locally, copy `.env.example` to `.env` (git-ignored)
+   and run `npx netlify dev`; plain `npm run dev` has no `/api`, so sending fails over to
+   the email link.
