@@ -10,7 +10,7 @@
 
 **Spec:** None written. The user skipped the design step and asked straight for a plan, so the **Design** section below stands in for the spec. Content source: `Portfolio/portfolio_data.json`.
 
-## Status — Tasks 1–11 done; Task 12 in progress (2026-12-24)
+## Status — all tasks done (2026-12-24); see "Open decisions" before deploying
 
 **Done and reviewed** on branch `feat/3d-village` in the `3dportfolio` git repo:
 
@@ -31,6 +31,7 @@
 | 9. Splash and HUD | `fab638f`, `58dd3ff`, `6bdd693` | clean after 1 fix round (bottom row at mid widths; focus and hint polish) |
 | 10. Building panels | `7489d89`, `614fb46` | clean after 1 fix round (Quick View reachable from the phone sheet) |
 | 11. Quick View, fallback, keyboard access | `6305525`, `436fb64` | clean after 1 fix round (falls back to Quick View if the 3D chunks fail) |
+| 12. Performance, polish, README | `f5b9ee3`, `ceb6778`, `2ffe042`, `0c91253`, `ec14917` | clean after 1 fix round (labels declutter; reload after context loss). Draw calls 574 → 440 (main pass 319 → 259) |
 | 6A. One Project Workshop for all projects; Trophy Monument moved into view (your request) | `0277202`, `72b5731` | approved |
 
 **You approved the look on 2026-12-19:** square island, chunkier painted buildings, everything on open grass with no visible paths.
@@ -565,7 +566,7 @@ test('falls back to Quick View without WebGL', () => {
 - [ ] **Step 4:** Run `npm test`. Expected: PASS.
 - [ ] **Step 5: Commit:** "feat: quick view, fallback, keyboard access".
 
-### Task 12: Performance, polish and README
+### Task 12: Performance, polish and README — DONE (`f5b9ee3`, `ceb6778`, `2ffe042`, `0c91253`, `ec14917`)
 
 > **Carried from Tasks 10–11:** canvas labels hide behind the top-right resource bars on desktop; in the error-boundary fallback, hide the skip link and QuickViewLayer (duplicate ids); handle `webglcontextlost` mid-session by switching to Quick View; prefetch the Splash chunk so there's no empty-sky frame on load.
 >
