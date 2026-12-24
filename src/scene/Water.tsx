@@ -30,34 +30,42 @@ function shallowsColors(geo: THREE.PlaneGeometry) {
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 }
 
-/** Low-poly animated sea. Flat shading derives facet normals in the shader. */
+/** Shared by the material and the frame loop: seconds since the scene started. */
+const uTime = { value: 0 };
+
+/**
+ * Low-poly animated sea. The waves are moved in the vertex shader (the same two
+ * sine waves the CPU used to write into every vertex each frame), so nothing is
+ * uploaded per frame. Flat shading derives facet normals in the shader.
+ */
 export function Water() {
-  const { geo, base } = useMemo(() => {
+  const geo = useMemo(() => {
     const g = new THREE.PlaneGeometry(140, 140, 70, 70);
     shallowsColors(g);
-    return { geo: g, base: Float32Array.from(g.attributes.position.array) };
+    return g;
   }, []);
-  const mat = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: '#3fb7e8',
-        flatShading: true,
-        roughness: 0.3,
-        transparent: true,
-        opacity: 0.92,
-        vertexColors: true,
-      }),
-    [],
-  );
+  const mat = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({
+      color: '#3fb7e8',
+      flatShading: true,
+      roughness: 0.3,
+      transparent: true,
+      opacity: 0.92,
+      vertexColors: true,
+    });
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.uTime = uTime;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float uTime;')
+        .replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\ntransformed.z = sin(position.x * 0.35 + uTime) * 0.12 + cos(position.y * 0.3 + 1.3 * uTime) * 0.1;',
+        );
+    };
+    return m;
+  }, []);
   useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    const p = geo.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) {
-      const x = base[i * 3];
-      const y = base[i * 3 + 1];
-      p.setZ(i, Math.sin(x * 0.35 + t) * 0.12 + Math.cos(y * 0.3 + 1.3 * t) * 0.1);
-    }
-    p.needsUpdate = true;
+    uTime.value = clock.elapsedTime;
   });
   return <mesh geometry={geo} material={mat} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.6, 0]} />;
 }
