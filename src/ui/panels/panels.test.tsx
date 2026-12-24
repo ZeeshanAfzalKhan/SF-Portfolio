@@ -138,7 +138,7 @@ describe('building panels', () => {
     expect(data.trailhead.certifications).toHaveLength(0);
     render(<TrailheadPanel def={buildingById('lookout')!} />);
     expect(screen.queryByText(/certification/i)).toBeNull();
-    expect(screen.getByText('112,775')).toBeTruthy();
+    expect(screen.getByText(data.trailhead.points.toLocaleString('en-US'))).toBeTruthy();
     for (const s of data.trailhead.superbadges) expect(screen.getByText(s)).toBeTruthy();
   });
 

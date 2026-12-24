@@ -7,6 +7,9 @@ import { data, initials } from '../data';
 import { buildings } from '../village';
 import { mockMedia } from './testMedia';
 
+/** The Trailhead points as the HUD shows them, e.g. 145,950. */
+const POINTS = data.trailhead.points.toLocaleString('en-US');
+
 const reset = () =>
   store.set({ selected: null, selectSeq: 0, hovered: null, started: true, startedAt: 0, quickView: false });
 
@@ -91,7 +94,7 @@ describe('Hud', () => {
     const t = data.trailhead;
     const res = screen.getByRole('group', { name: /Trailhead/ });
     const text = res.textContent ?? '';
-    expect(text).toContain('112,775');
+    expect(text).toContain(POINTS);
     for (const n of [t.badges, t.trails, t.superbadgeCount]) expect(text).toContain(String(n));
     for (const label of ['Points', 'Badges', 'Trails', 'Superbadges']) expect(text).toContain(label);
     fireEvent.click(within(res).getAllByRole('button')[2]);
@@ -104,9 +107,9 @@ describe('Hud', () => {
     vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'setTimeout', 'Date'] });
     render(<Hud />);
     const res = screen.getByRole('group', { name: /Trailhead/ });
-    expect(res.textContent).not.toContain('112,775');
+    expect(res.textContent).not.toContain(POINTS);
     act(() => vi.advanceTimersByTime(3000));
-    expect(res.textContent).toContain('112,775');
+    expect(res.textContent).toContain(POINTS);
   });
 
   test('Quick View asks for the quick view; Resume opens the resume file in a new tab', () => {
